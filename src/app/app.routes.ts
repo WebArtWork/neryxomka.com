@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { MetaGuard } from '@wawjs/ngx-core';
 import { adminsGuard, authenticatedGuard, guestGuard } from '@wawjs/ngx-bos';
+import { publicPageMeta } from './seo/public-page-meta';
 
 export const routes: Routes = [
 	{
@@ -12,11 +13,7 @@ export const routes: Routes = [
 				(m) => m.UserComponent,
 			),
 		data: {
-			meta: {
-				title: 'Neryxomka — цифровий паспорт нерухомості',
-				description:
-					'Neryxomka показує повну історію об’єкта нерухомості — ремонти, обслуговування, комунікації — поруч з оголошеннями, картою та профілями агентств.',
-			},
+			meta: publicPageMeta('home'),
 		},
 		loadChildren: () =>
 			import('./pages/guest/home/home.routes').then((m) => m.routes),
@@ -33,11 +30,7 @@ export const routes: Routes = [
 				path: 'sign',
 				canActivate: [MetaGuard],
 				data: {
-					meta: {
-						title: 'Вхід',
-						description:
-							'Увійдіть або зареєструйтесь у Neryxomka, щоб переглядати цифрові паспорти об’єктів, стрічку пропозицій і керувати профілем.',
-					},
+					meta: publicPageMeta('sign'),
 				},
 				loadChildren: () =>
 					import('./pages/guest/sign/sign.routes').then(
@@ -146,10 +139,7 @@ export const routes: Routes = [
 				canActivate: [MetaGuard],
 				data: {
 					shareKind: 'app',
-					meta: {
-						title: 'Поділитися Neryxomka',
-						description: 'Відскануйте QR-код, щоб приєднатися до Neryxomka за кілька секунд.',
-					},
+					meta: publicPageMeta('share'),
 				},
 				loadChildren: () =>
 					import('./pages/user/share/share.routes').then(
@@ -160,10 +150,7 @@ export const routes: Routes = [
 				path: 'for-users',
 				canActivate: [MetaGuard],
 				data: {
-					meta: {
-						title: 'Для користувачів',
-						description: 'Знаходьте житло без переплат посередникам разом з Neryxomka.',
-					},
+					meta: publicPageMeta('for-users'),
 				},
 				loadChildren: () =>
 					import('./pages/user/for-users/for-users.routes').then(
@@ -174,10 +161,7 @@ export const routes: Routes = [
 				path: 'for-agents',
 				canActivate: [MetaGuard],
 				data: {
-					meta: {
-						title: 'Для агентів',
-						description: 'Розвивайте свою практику агента нерухомості з Neryxomka.',
-					},
+					meta: publicPageMeta('for-agents'),
 				},
 				loadChildren: () =>
 					import('./pages/user/for-agents/for-agents.routes').then(
@@ -188,10 +172,7 @@ export const routes: Routes = [
 				path: 'for-developers',
 				canActivate: [MetaGuard],
 				data: {
-					meta: {
-						title: 'Для забудовників',
-						description: 'Покажіть свої житлові комплекси покупцям на Neryxomka.',
-					},
+					meta: publicPageMeta('for-developers'),
 				},
 				loadChildren: () =>
 					import('./pages/user/for-developers/for-developers.routes').then(
@@ -202,10 +183,7 @@ export const routes: Routes = [
 				path: 'for-agencies',
 				canActivate: [MetaGuard],
 				data: {
-					meta: {
-						title: 'Для агентств',
-						description: 'Розвивайте агентство нерухомості разом з Neryxomka.',
-					},
+					meta: publicPageMeta('for-agencies'),
 				},
 				loadChildren: () =>
 					import('./pages/user/for-agencies/for-agencies.routes').then(
@@ -216,10 +194,7 @@ export const routes: Routes = [
 				path: 'for-property-owners',
 				canActivate: [MetaGuard],
 				data: {
-					meta: {
-						title: 'Для власників нерухомості',
-						description: 'Керуйте своєю нерухомістю, публікуйте оголошення та ведіть цифровий паспорт об’єкта на Neryxomka.',
-					},
+					meta: publicPageMeta('for-property-owners'),
 				},
 				loadChildren: () =>
 					import('./pages/user/for-property-owners/for-property-owners.routes').then(
@@ -230,11 +205,7 @@ export const routes: Routes = [
 				path: 'feed',
 				canActivate: [MetaGuard],
 				data: {
-					meta: {
-						title: 'Стрічка',
-						description:
-							'Перегортайте стрічку об’єктів нерухомості Neryxomka — відкладайте цікаве в обране, пропускайте зайве.',
-					},
+					meta: publicPageMeta('feed'),
 				},
 				loadChildren: () =>
 					import('./pages/user/feed/feed.routes').then(
@@ -245,11 +216,7 @@ export const routes: Routes = [
 				path: 'properties',
 				canActivate: [MetaGuard],
 				data: {
-					meta: {
-						title: 'Об’єкти',
-						description:
-							'Перегляньте всі об’єкти нерухомості в цифровому паспорті Neryxomka.',
-					},
+					meta: publicPageMeta('properties'),
 				},
 				loadChildren: () =>
 					import('./pages/user/properties/properties.routes').then(
@@ -260,11 +227,7 @@ export const routes: Routes = [
 				path: 'agencies',
 				canActivate: [MetaGuard],
 				data: {
-					meta: {
-						title: 'Агентства',
-						description:
-							'Перегляньте всі агентства нерухомості, представлені в Neryxomka.',
-					},
+					meta: publicPageMeta('agencies'),
 				},
 				loadChildren: () =>
 					import('./pages/user/agencies/agencies.routes').then(
@@ -275,11 +238,7 @@ export const routes: Routes = [
 				path: 'developers',
 				canActivate: [MetaGuard],
 				data: {
-					meta: {
-						title: 'Забудовники',
-						description:
-							'Перегляньте всіх забудовників, представлених у Neryxomka.',
-					},
+					meta: publicPageMeta('developers'),
 				},
 				loadChildren: () =>
 					import('./pages/user/developers/developers.routes').then(
@@ -290,11 +249,7 @@ export const routes: Routes = [
 				path: 'explore',
 				canActivate: [MetaGuard],
 				data: {
-					meta: {
-						title: 'Пошук',
-						description:
-							'Шукайте й фільтруйте оголошення нерухомості Neryxomka за типом, ціною, статусом і розташуванням.',
-					},
+					meta: publicPageMeta('explore'),
 				},
 				loadChildren: () =>
 					import('./pages/user/explore/explore.routes').then(
@@ -305,11 +260,7 @@ export const routes: Routes = [
 				path: 'map',
 				canActivate: [MetaGuard],
 				data: {
-					meta: {
-						title: 'Карта',
-						description:
-							'Знаходьте об’єкти нерухомості на карті Neryxomka за їхнім реальним розташуванням.',
-					},
+					meta: publicPageMeta('map'),
 				},
 				loadChildren: () =>
 					import('./pages/user/map/map.routes').then(
@@ -320,11 +271,7 @@ export const routes: Routes = [
 				path: 'property/:id',
 				canActivate: [MetaGuard],
 				data: {
-					meta: {
-						title: 'Об’єкт нерухомості',
-						description:
-							'Цифровий паспорт об’єкта нерухомості: характеристики, повна історія ремонтів і обслуговування, пов’язані оголошення.',
-					},
+					meta: publicPageMeta('property'),
 				},
 				loadChildren: () =>
 					import('./pages/user/property/property.routes').then(
@@ -335,11 +282,7 @@ export const routes: Routes = [
 				path: 'listing/:id',
 				canActivate: [MetaGuard],
 				data: {
-					meta: {
-						title: 'Оголошення',
-						description:
-							'Деталі оголошення про продаж або оренду нерухомості в Neryxomka.',
-					},
+					meta: publicPageMeta('listing'),
 				},
 				loadChildren: () =>
 					import('./pages/user/listing/listing.routes').then(
@@ -350,11 +293,7 @@ export const routes: Routes = [
 				path: 'records/:id',
 				canActivate: [MetaGuard],
 				data: {
-					meta: {
-						title: 'Запис історії об’єкта',
-						description:
-							'Запис з цифрового паспорта об’єкта: ремонт, заміна комунікацій або обслуговування.',
-					},
+					meta: publicPageMeta('records'),
 				},
 				loadChildren: () =>
 					import('./pages/user/records/records.routes').then(
@@ -365,11 +304,7 @@ export const routes: Routes = [
 				path: 'complex/:id',
 				canActivate: [MetaGuard],
 				data: {
-					meta: {
-						title: 'Житловий комплекс',
-						description:
-							'Житловий комплекс у Neryxomka: об’єкти, забудовник і деталі проєкту.',
-					},
+					meta: publicPageMeta('complex'),
 				},
 				loadChildren: () =>
 					import('./pages/user/complex/complex.routes').then(
@@ -380,11 +315,7 @@ export const routes: Routes = [
 				path: 'developer/:id',
 				canActivate: [MetaGuard],
 				data: {
-					meta: {
-						title: 'Забудовник',
-						description:
-							'Профіль забудовника в Neryxomka: реалізовані комплекси та об’єкти.',
-					},
+					meta: publicPageMeta('developer'),
 				},
 				loadChildren: () =>
 					import('./pages/user/developer/developer.routes').then(
@@ -395,11 +326,7 @@ export const routes: Routes = [
 				path: 'agency/:id',
 				canActivate: [MetaGuard],
 				data: {
-					meta: {
-						title: 'Агентство',
-						description:
-							'Профіль агентства нерухомості в Neryxomka: агенти, об’єкти й оголошення.',
-					},
+					meta: publicPageMeta('agency'),
 				},
 				loadChildren: () =>
 					import('./pages/user/agency/agency.routes').then(
@@ -410,11 +337,7 @@ export const routes: Routes = [
 				path: 'agent/:id',
 				canActivate: [MetaGuard],
 				data: {
-					meta: {
-						title: 'Агент',
-						description:
-							'Профіль агента нерухомості в Neryxomka: контакти, агентство та об’єкти в роботі.',
-					},
+					meta: publicPageMeta('agent'),
 				},
 				loadChildren: () =>
 					import('./pages/user/agent/agent.routes').then(
@@ -425,10 +348,7 @@ export const routes: Routes = [
 				path: 'client/:id',
 				canActivate: [MetaGuard],
 				data: {
-					meta: {
-						title: 'Профіль користувача',
-						description: 'Публічний профіль користувача Neryxomka.',
-					},
+					meta: publicPageMeta('client'),
 				},
 				loadChildren: () =>
 					import('./pages/user/client/client.routes').then(

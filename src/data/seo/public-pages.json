@@ -1,0 +1,125 @@
+{
+	"home": {
+		"route": "",
+		"title": "Neryxomka — цифровий паспорт нерухомості",
+		"description": "Neryxomka показує повну історію об’єкта нерухомості — ремонти, обслуговування, комунікації — поруч з оголошеннями, картою та профілями агентств."
+	},
+	"sign": {
+		"route": "sign",
+		"title": "Вхід",
+		"description": "Увійдіть або зареєструйтесь у Neryxomka, щоб переглядати цифрові паспорти об’єктів, стрічку пропозицій і керувати профілем."
+	},
+	"share": {
+		"route": "share",
+		"title": "Поділитися Neryxomka",
+		"description": "Відскануйте QR-код, щоб приєднатися до Neryxomka за кілька секунд."
+	},
+	"for-users": {
+		"route": "for-users",
+		"title": "Для користувачів",
+		"description": "Знаходьте житло без переплат посередникам разом з Neryxomka."
+	},
+	"for-agents": {
+		"route": "for-agents",
+		"title": "Для агентів",
+		"description": "Розвивайте свою практику агента нерухомості з Neryxomka."
+	},
+	"for-developers": {
+		"route": "for-developers",
+		"title": "Для забудовників",
+		"description": "Покажіть свої житлові комплекси покупцям на Neryxomka."
+	},
+	"for-agencies": {
+		"route": "for-agencies",
+		"title": "Для агентств",
+		"description": "Розвивайте агентство нерухомості разом з Neryxomka."
+	},
+	"for-property-owners": {
+		"route": "for-property-owners",
+		"title": "Для власників нерухомості",
+		"description": "Керуйте своєю нерухомістю, публікуйте оголошення та ведіть цифровий паспорт об’єкта на Neryxomka."
+	},
+	"feed": {
+		"route": "feed",
+		"title": "Стрічка",
+		"description": "Перегортайте стрічку об’єктів нерухомості Neryxomka — відкладайте цікаве в обране, пропускайте зайве."
+	},
+	"properties": {
+		"route": "properties",
+		"title": "Об’єкти",
+		"description": "Перегляньте всі об’єкти нерухомості в цифровому паспорті Neryxomka."
+	},
+	"agencies": {
+		"route": "agencies",
+		"title": "Агентства",
+		"description": "Перегляньте всі агентства нерухомості, представлені в Neryxomka."
+	},
+	"developers": {
+		"route": "developers",
+		"title": "Забудовники",
+		"description": "Перегляньте всіх забудовників, представлених у Neryxomka."
+	},
+	"explore": {
+		"route": "explore",
+		"title": "Пошук",
+		"description": "Шукайте й фільтруйте оголошення нерухомості Neryxomka за типом, ціною, статусом і розташуванням."
+	},
+	"map": {
+		"route": "map",
+		"title": "Карта",
+		"description": "Знаходьте об’єкти нерухомості на карті Neryxomka за їхнім реальним розташуванням."
+	},
+	"property": {
+		"route": "property/:id",
+		"title": "Об’єкт нерухомості",
+		"description": "Цифровий паспорт об’єкта нерухомості: характеристики, повна історія ремонтів і обслуговування, пов’язані оголошення."
+	},
+	"listing": {
+		"route": "listing/:id",
+		"title": "Оголошення",
+		"description": "Деталі оголошення про продаж або оренду нерухомості в Neryxomka."
+	},
+	"records": {
+		"route": "records/:id",
+		"title": "Запис історії об’єкта",
+		"description": "Запис з цифрового паспорта об’єкта: ремонт, заміна комунікацій або обслуговування."
+	},
+	"complex": {
+		"route": "complex/:id",
+		"title": "Житловий комплекс",
+		"description": "Житловий комплекс у Neryxomka: об’єкти, забудовник і деталі проєкту."
+	},
+	"developer": {
+		"route": "developer/:id",
+		"title": "Забудовник",
+		"description": "Профіль забудовника в Neryxomka: реалізовані комплекси та об’єкти."
+	},
+	"agency": {
+		"route": "agency/:id",
+		"title": "Агентство",
+		"description": "Профіль агентства нерухомості в Neryxomka: агенти, об’єкти й оголошення."
+	},
+	"agent": {
+		"route": "agent/:id",
+		"title": "Агент",
+		"description": "Профіль агента нерухомості в Neryxomka: контакти, агентство та об’єкти в роботі."
+	},
+	"client": {
+		"route": "client/:id",
+		"title": "Профіль користувача",
+		"description": "Публічний профіль користувача Neryxomka.",
+		"index": false
+	},
+	"property-3d": {
+		"route": "property/:id/3d",
+		"title": "3D-план об’єкта",
+		"description": "3D-план об’єкта нерухомості з VRoom: стіни, двері й вікна, меблі та інженерні мережі.",
+		"index": false
+	},
+	"property-tour": {
+		"route": "property/:id/tour",
+		"title": "360° тур об’єкта",
+		"description": "Віртуальний 360° тур об’єкта нерухомості зі сферичних фото.",
+		"index": false
+	}
+}

@@ -9,13 +9,12 @@
 		<layout-sidebar class="user__sidebar" />
 	}
 
-	<layout-mobile-nav />
-
-	<div class="user__main relative overflow-auto max-md:mt-14 max-md:mb-14">
+	<div class="user__main relative overflow-auto">
 		<router-outlet />
 
 		@if (isLandingPage()) {
 			<layout-footer />
 		}
 	</div>
+	<layout-mobile-nav class="user__mobile-nav" />
 </div>

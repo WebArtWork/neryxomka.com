@@ -1,26 +1,31 @@
 /* Design tokens (CSS variables). Runtime-themable; keep SCSS using var(--token) */
 :root {
-	/* brand / actions (from logo: navy roof, bright blue accents, gold badge) */
-	--c-primary: #1e78e0;
-	--c-primary-hover: #0d3f9e;
-	--c-secondary: #f5a623;
-	--c-secondary-hover: #c9860a;
+	/* Walnut and honey oak, drawn from the wooden house mark. */
+	--c-primary: #86502f;
+	--c-primary-hover: #6c3e25;
+	--c-on-primary: #fffaf3;
+	--c-secondary: #965d30;
+	--c-secondary-hover: #86502f;
+	--c-on-secondary: #fffaf3;
+	--c-danger: #a43a32;
+	--c-brand-walnut: #513728;
+	--c-brand-walnut-deep: #392419;
 
 	/* surfaces */
-	--c-bg-primary: #f3f4f7;
-	--c-bg-secondary: rgba(255, 255, 255, 0.88);
-	--c-bg-tertiary: #fcfdfe;
+	--c-bg-primary: #f7f3ed;
+	--c-bg-secondary: #fffcf8;
+	--c-bg-tertiary: #fffcf8;
 
 	/* content */
-	--c-text-primary: #5f6066;
-	--c-text-secondary: #17224f;
-	--c-text-muted: #8b8d94;
-	--c-placeholder: #313335ab;
+	--c-text-primary: #51463d;
+	--c-text-secondary: #35281f;
+	--c-text-muted: #706258;
+	--c-placeholder: #786a60;
 
 	/* borders & elevation */
-	--c-border: #eceef5;
-	--shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
-	--shadow-md: 0 10px 30px rgba(0, 0, 0, 0.08);
+	--c-border: #e3d9cc;
+	--shadow-sm: 0 1px 2px rgba(70, 43, 23, 0.08);
+	--shadow-md: 0 10px 30px rgba(70, 43, 23, 0.10);
 
 	/* typography */
 	--ff-base:
@@ -55,29 +60,36 @@
 	--motion-slow: 0.4s;
 
 	/* focus */
-	--focus-ring: 0 0 0 3px rgba(30, 120, 224, 0.35);
+	--focus-ring: 0 0 0 3px #a16a37;
 }
 
 /* ========= modes ========= */
 html[data-mode='dark'] {
+	--c-primary: #e0ae77;
+	--c-primary-hover: #f1c89e;
+	--c-on-primary: #302117;
+	--c-secondary: #d4a36f;
+	--c-secondary-hover: #e0ae77;
+	--c-on-secondary: #302117;
+	--c-danger: #f1a29a;
+
 	/* surfaces */
-	--c-bg-primary: #282828;
-	--c-bg-secondary: rgba(52, 52, 52, 0.88);
-	--c-bg-tertiary: #404040;
+	--c-bg-primary: #201c19;
+	--c-bg-secondary: #2b2521;
+	--c-bg-tertiary: #322b26;
 
 	/* borders & elevation */
-	--c-border: #404040;
+	--c-border: #493e35;
 	--shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
 	--shadow-md: 0 10px 30px rgba(0, 0, 0, 0.45);
 
 	/* content */
-	--c-text-primary: #e8e8e8;
-	--c-text-secondary: #ffffff;
-	--c-text-muted: #b7b7b7;
-	--c-placeholder: #d3cdcd;
+	--c-text-primary: #e8ded3;
+	--c-text-secondary: #fcf3e8;
+	--c-text-muted: #bdb0a3;
+	--c-placeholder: #bdb0a3;
 
-	/* focus (keeps using primary) */
-	--focus-ring: 0 0 0 3px rgba(60, 145, 240, 0.4);
+	--focus-ring: 0 0 0 3px #e0ae77;
 }
 
 /* ========= density ========= */

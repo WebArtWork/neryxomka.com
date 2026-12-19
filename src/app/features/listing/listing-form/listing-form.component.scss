@@ -42,12 +42,12 @@
 }
 
 .form__control._invalid {
-	border-color: var(--c-secondary);
+	border-color: var(--c-danger);
 }
 
 .form__error {
 	font-size: 0.75rem;
-	color: var(--c-secondary);
+	color: var(--c-danger);
 }
 
 .form__actions {
@@ -61,7 +61,7 @@
 	border: none;
 	border-radius: var(--radius-btn);
 	background: var(--c-primary);
-	color: var(--c-text-secondary);
+	color: var(--c-on-primary);
 	font-weight: 600;
 	cursor: pointer;
 	transition: background var(--motion) var(--easing);

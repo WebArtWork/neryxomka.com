@@ -211,9 +211,8 @@ export const wawjsConfig = {
 			favicon: companyProfile.favicon,
 			description: companyProfile.description,
 			titleSuffix: ' | ' + companyProfile.title,
-			// og:image/twitter:image need an absolute URL for crawlers, unlike the
-			// relative path companyProfile.image uses for in-app <img> tags.
-			image: companyProfile.siteUrl + companyProfile.image,
+			// Social previews use dedicated, absolute image URLs.
+			image: companyProfile.siteUrl + '/seo/home.jpg',
 		},
 	},
 };

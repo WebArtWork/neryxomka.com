@@ -3,18 +3,28 @@
 	/* --drawer-w is now set from template via style binding */
 
 	/* mobile default */
-	display: flex;
-	flex-direction: column;
+	display: grid;
+	grid-template-rows: var(--topbar-h) minmax(0, 1fr) var(--topbar-h);
 	min-height: 100dvh;
 
 	&__main {
 		padding-bottom: 0 !important;
 		min-height: 0;
-		flex: 1;
+		grid-row: 2;
 		padding: var(--sp-4);
 
 		@media (min-width: 768px) {
 			padding: var(--sp-5);
+		}
+	}
+
+	&__mobile-nav {
+		grid-row: 3;
+	}
+
+	@media (max-width: 767px) {
+		&__sidebar {
+			position: absolute;
 		}
 	}
 
@@ -35,6 +45,10 @@
 		&__topbar {
 			grid-column: 1 / -1;
 			grid-row: 1;
+		}
+
+		&__mobile-nav {
+			display: none;
 		}
 
 		&__main {

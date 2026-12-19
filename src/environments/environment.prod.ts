@@ -12,8 +12,8 @@ export const environment = {
 		password: '',
 	},
 	image: {
-		default: 'https://neryxomka.com/logo.png',
-		logo: 'https://neryxomka.com/logo.png',
+		default: 'https://neryxomka.com/logo-wood.png',
+		logo: 'https://neryxomka.com/logo-wood.png',
 	},
 	defaultLanguageCode: 'ua',
 	languages: [

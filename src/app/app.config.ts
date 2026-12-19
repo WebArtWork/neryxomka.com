@@ -23,21 +23,39 @@ import { provideNgxPrime } from '@wawjs/ngx-prime/config';
 import { definePreset } from '@wawjs/css-prime-styled';
 import Aura from '@wawjs/css-prime-themes/aura';
 
-/** Neryxomka brand blue, matched to the logo's house/passport color. */
+/** Walnut actions and warm, timber-toned surfaces from the house mark. */
 const NeryxomkaPreset = definePreset(Aura, {
 	semantic: {
 		primary: {
-			50: '#eef4fd',
-			100: '#d6e6fa',
-			200: '#adcdf5',
-			300: '#7cabee',
-			400: '#4a86e4',
-			500: '#2563d6',
-			600: '#1a4cb0',
-			700: '#163f8f',
-			800: '#163875',
-			900: '#163062',
-			950: '#0d1c3a',
+			50: '#faf3e9',
+			100: '#f5e2cb',
+			200: '#f3d6b7',
+			300: '#f1c89e',
+			400: '#e0ae77',
+			500: '#86502f',
+			600: '#6c3e25',
+			700: '#59321e',
+			800: '#4a2b1b',
+			900: '#392419',
+			950: '#271a12',
+		},
+		colorScheme: {
+			light: {
+				surface: {
+					0: '#fffcf8', 50: '#f7f3ed', 100: '#eee7dd', 200: '#e3d9cc',
+					300: '#cbbdae', 400: '#a99a8b', 500: '#786a60', 600: '#706258',
+					700: '#51463d', 800: '#35281f', 900: '#29201a', 950: '#201916',
+				},
+				primary: { contrastColor: '#fffaf3' },
+			},
+			dark: {
+				surface: {
+					0: '#fcf3e8', 50: '#f7eee3', 100: '#e8ded3', 200: '#dacdc0',
+					300: '#cbbbad', 400: '#bdb0a3', 500: '#938377', 600: '#79695d',
+					700: '#493e35', 800: '#322b26', 900: '#2b2521', 950: '#201c19',
+				},
+				primary: { contrastColor: '#302117' },
+			},
 		},
 	},
 });
