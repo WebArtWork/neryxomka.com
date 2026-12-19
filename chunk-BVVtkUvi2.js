@@ -1,0 +1,1 @@
+var e=[{path:``,loadComponent:()=>import(`./chunk-CGvJVWAk2.js`).then(o=>o.ForAgenciesPageComponent)}];export{e as routes};

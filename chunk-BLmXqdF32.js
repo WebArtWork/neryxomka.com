@@ -1,0 +1,1 @@
+var t=[{path:``,loadComponent:()=>import(`./chunk-uB4_rLmO.js`).then(o=>o.ForAgentsPageComponent)}];export{t as routes};

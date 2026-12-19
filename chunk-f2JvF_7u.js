@@ -1,0 +1,1 @@
+var t=[{path:``,loadComponent:()=>import(`./chunk-Bi_jHLoT.js`).then(o=>o.SharePageComponent)}];export{t as routes};

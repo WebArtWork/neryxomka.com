@@ -1,0 +1,1 @@
+var t=[{path:``,loadComponent:()=>import(`./chunk-BMrMmAX6.js`).then(o=>o.AgentComponent)}];export{t as routes};
