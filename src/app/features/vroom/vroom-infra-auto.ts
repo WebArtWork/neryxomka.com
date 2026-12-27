@@ -424,7 +424,7 @@ export function syncInfra(project: VroomProject): VroomProject | null {
 	const first = project.infraSig.length === 0;
 	const next: VroomProject = { ...project, infraSig: sig, infraMode: 1 };
 
-	if (project.infraManual && project.infra.length > 0 && !first) {
+	if (project.infraManual && !first) {
 		next.infra = repairInfra(plan, project.infra).items;
 		return next;
 	}

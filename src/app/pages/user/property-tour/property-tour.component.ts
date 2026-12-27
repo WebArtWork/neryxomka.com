@@ -64,6 +64,11 @@ export class PropertyTourComponent implements UnsavedChanges {
 	private readonly _params = toSignal(this._route.paramMap, { initialValue: this._route.snapshot.paramMap });
 	private readonly _data = toSignal(this._route.data, { initialValue: this._route.snapshot.data });
 	private readonly _viewer = viewChild(TourViewerComponent);
+	/** the photo of the scene is on screen, so its direction can be read */
+	readonly aimed = computed(() => {
+		const viewer = this._viewer();
+		return !!viewer && !viewer.loading() && !viewer.loadError();
+	});
 
 	readonly propertyId = computed(() => this._params().get('id') ?? '');
 	readonly edit = computed(() => !!this._data()['edit']);
@@ -281,7 +286,7 @@ export class PropertyTourComponent implements UnsavedChanges {
 		const from = this.activeId();
 		const to = this.linkTarget;
 		const viewer = this._viewer();
-		if (!from || !to || !viewer || !this.targets().some((target) => target.value === to)) return;
+		if (!from || !to || !viewer || !this.aimed() || !this.targets().some((target) => target.value === to)) return;
 		const yaw = normalizeYaw(viewer.yaw());
 		this._patch((tour) => {
 			const scene = tour.scenes.find((s) => s.id === from);

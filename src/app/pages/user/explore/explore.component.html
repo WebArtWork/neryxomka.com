@@ -65,7 +65,13 @@
 			/>
 		</div>
 		} @empty {
+			@if (selectedPropertyTypes().length || searchTerm()) {
+			<app-property-status>
 		<p class="explore__empty" translate>За заданими критеріями оголошень не знайдено.</p>
+			</app-property-status>
+			} @else {
+		<p class="explore__empty" translate>За заданими критеріями оголошень не знайдено.</p>
+			}
 		}
 	</div>
 </div>

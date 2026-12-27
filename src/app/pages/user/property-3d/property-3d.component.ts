@@ -293,36 +293,44 @@ export class Property3dComponent implements UnsavedChanges {
 	/** First 3D project of a property: claims the property's 3D settings, then creates an empty project. */
 	async start(): Promise<void> {
 		await this._run(async () => {
-			await this._shares.claim(this.propertyId());
-			await this._projects.createProject(this.propertyId(), this.newProjectName.trim() || 'Квартира 1');
+			const propertyId = this.propertyId();
+			const name = this.newProjectName.trim() || 'Квартира 1';
+			await this._shares.claim(propertyId);
+			await this._projects.createProject(propertyId, name);
+			if (this._left(propertyId)) return;
 			this.newProjectName = '';
-			await this.load(this.propertyId());
+			await this.load(propertyId);
 		});
 	}
 
 	async createProject(): Promise<void> {
 		await this._run(async () => {
+			const propertyId = this.propertyId();
 			const name = this.newProjectName.trim() || `Квартира ${this.projects().length + 1}`;
 			await this._pinCurrent();
-			const entry = await this._projects.createProject(this.propertyId(), name);
+			const entry = await this._projects.createProject(propertyId, name);
+			if (this._left(propertyId)) return;
 			this.newProjectName = '';
-			await this.load(this.propertyId());
-			await this.select(entry.id);
+			await this.load(propertyId);
+			if (!this._left(propertyId)) await this.select(entry.id);
 		});
 	}
 
 	async setPrimary(projectId: string): Promise<void> {
 		await this._run(async () => {
 			await this._pinCurrent();
-			this.settings.set(await this._shares.update(this.propertyId(), { primaryProjectId: projectId }));
+			const propertyId = this.propertyId();
+			const share = await this._shares.update(propertyId, { primaryProjectId: projectId });
+			if (!this._left(propertyId)) this.settings.set(share);
 		});
 	}
 
 	async unlink(projectId: string): Promise<void> {
 		if (projectId === this._draftOf && this.dirty() && !(await this._unsaved.confirmDiscard())) return;
 		await this._run(async () => {
-			await this._shares.unlink(this.propertyId(), projectId);
-			await this.load(this.propertyId());
+			const propertyId = this.propertyId();
+			await this._shares.unlink(propertyId, projectId);
+			if (!this._left(propertyId)) await this.load(propertyId);
 		});
 	}
 
@@ -332,9 +340,11 @@ export class Property3dComponent implements UnsavedChanges {
 		if (!projectId) return;
 		await this._run(async () => {
 			await this._pinCurrent();
-			await this._shares.link(this.propertyId(), projectId);
+			const propertyId = this.propertyId();
+			await this._shares.link(propertyId, projectId);
+			if (this._left(propertyId)) return;
 			this.linkProjectId = '';
-			await this.load(this.propertyId());
+			await this.load(propertyId);
 		});
 	}
 
@@ -345,9 +355,14 @@ export class Property3dComponent implements UnsavedChanges {
 		return this._router.navigate([], { relativeTo: this._route, queryParams: { project: projectId }, queryParamsHandling: 'merge' });
 	}
 
-	/** Keeps the project with unsaved changes on screen when the primary project changes. */
+	/** True when the page was closed or shows another property than when a request started. */
+	private _left(propertyId: string): boolean {
+		return this._destroyed || propertyId !== this.propertyId();
+	}
+
+	/** Keeps the project being edited on screen when the primary project changes. */
 	private async _pinCurrent(): Promise<void> {
-		if (this.dirty() && this._draftOf && this._query() !== this._draftOf) await this.select(this._draftOf);
+		if (this.editMode() && this._draftOf && this._query() !== this._draftOf) await this.select(this._draftOf);
 	}
 
 	/** The project shown for a ?project= value. */
@@ -361,7 +376,7 @@ export class Property3dComponent implements UnsavedChanges {
 
 	canLeave(nextUrl: string): boolean | Promise<boolean> {
 		if (!this.dirty()) return true;
-		// the edit modes share this component, so the working copy survives a change of tab
+		// between edit modes only :editMode changes: the route config is the same, so Angular keeps this component and its copy
 		const url = this._router.parseUrl(nextUrl);
 		const [page, id, section, mode, ...rest] = (url.root.children['primary']?.segments ?? []).map((s) => s.path);
 		const sameEditor =
@@ -499,7 +514,9 @@ export class Property3dComponent implements UnsavedChanges {
 	async takeTheirs(): Promise<void> {
 		this.dirty.set(false);
 		this.conflict.set(null);
-		this._draftOf = null;
+		// a failed reload must not bring the old copy back
+		const stale = this._draftOf;
+		this.projects.update((list) => list.filter((entry) => entry.id !== stale));
 		await this.load(this.propertyId());
 	}
 

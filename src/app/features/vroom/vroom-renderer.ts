@@ -296,6 +296,7 @@ export class VroomRenderer {
 	 * elevations. `fit` frames the camera around the active floor.
 	 */
 	setBuilding(building: VroomBuilding, active: number, fit = false): void {
+		if (this._disposed) return;
 		const index = Math.min(Math.max(active, 0), building.floors.length - 1);
 		const project = building.floors[index];
 		this._building = building;
@@ -307,6 +308,12 @@ export class VroomRenderer {
 		}
 		this._buildApartment(project, this._apartment);
 		this._buildInfra(project);
+		if (fit) {
+			// another project or floor: its pieces must not be picked through the models of the last one
+			this._active.run++;
+			this._active.key = '';
+			this._releaseFurniture(this._active);
+		}
 		void this._buildFurniture(project.furniture, this._active);
 		this._buildOthers(building, index);
 		this._rebuildFinishSelection();
@@ -323,6 +330,7 @@ export class VroomRenderer {
 	 * `ghost` draws them see-through, so they can be seen and chosen from above.
 	 */
 	setShowCeiling(show: boolean, ghost = false): void {
+		if (this._disposed) return;
 		if (this._finish.showCeiling === show && this._finish.ghostCeiling === ghost) return;
 		this._finish.showCeiling = show;
 		this._finish.ghostCeiling = ghost;
@@ -331,6 +339,7 @@ export class VroomRenderer {
 
 	/** Highlights the selected room or wall of the finish editor (null clears it). */
 	setFinishSelection(selection: FinishSelection | null): void {
+		if (this._disposed) return;
 		this._finishSelection = selection;
 		this._rebuildFinishSelection();
 	}

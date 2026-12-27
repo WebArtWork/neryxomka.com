@@ -5,7 +5,7 @@ import {
 	collection,
 	deleteDoc,
 	doc,
-	getDoc,
+	getDocFromServer,
 	getDocs,
 	limit,
 	orderBy,
@@ -15,7 +15,7 @@ import {
 } from 'firebase/firestore';
 import { LoadResult, PropertyShare, PropertyShareService } from '../neryxomka/property-share.service';
 import { VroomFirebaseService } from './vroom-firebase.service';
-import { vroomFromScene, vroomToScene } from './vroom-scene';
+import { keepForeign, vroomFromScene, vroomToScene } from './vroom-scene';
 import { VroomBuilding, emptyVroomBuilding } from './vroom.interface';
 
 export const VROOM_PROJECTS = 'vroom_projects';
@@ -69,14 +69,20 @@ export class VroomProjectService {
 	}
 
 	async project(projectId: string): Promise<LoadResult<VroomProjectEntry>> {
+		// without a token the project is read as a guest: a public one still opens
+		const offline = await this._firebase.connect().then(
+			() => null,
+			(error: unknown) => String((error as Error)?.message ?? error),
+		);
 		try {
-			await this._firebase.connect();
-			const snap = await getDoc(doc(this._db, VROOM_PROJECTS, projectId));
+			const snap = await getDocFromServer(doc(this._db, VROOM_PROJECTS, projectId));
 			if (!snap.exists()) return { ok: false, reason: 'missing' };
 			return { ok: true, value: this._entry(snap.id, snap.data() as VroomProjectDoc) };
 		} catch (error) {
 			return error instanceof FirebaseError && error.code === 'permission-denied'
-				? { ok: false, reason: 'forbidden' }
+				? offline
+					? { ok: false, reason: 'error', message: offline }
+					: { ok: false, reason: 'forbidden' }
 				: { ok: false, reason: 'error', message: String(error) };
 		}
 	}
@@ -133,7 +139,7 @@ export class VroomProjectService {
 			await this._shares.link(propertyId, ref.id);
 		} catch (error) {
 			// the answer may have been lost after the API linked it; a project that is not linked is removed
-			const snap = await getDoc(ref);
+			const snap = await getDocFromServer(ref);
 			if (snap.exists() && (snap.data() as VroomProjectDoc).listingId !== propertyId) {
 				await deleteDoc(ref);
 				throw error;
@@ -161,13 +167,14 @@ export class VroomProjectService {
 		return runTransaction(this._db, async (transaction) => {
 			const snap = await transaction.get(ref);
 			if (!snap.exists()) throw new Error('Проєкт видалено.');
-			const stored = (snap.data() as VroomProjectDoc).revision ?? 0;
+			const record = snap.data() as VroomProjectDoc;
+			const stored = record.revision ?? 0;
 			if (stored !== openedRevision) throw new VroomConflictError(stored);
 
 			const revision = stored + 1;
 			transaction.update(ref, {
 				name: building.name,
-				scene,
+				scene: keepForeign(record.scene, scene),
 				revision,
 				updatedAt: Date.now(),
 				updatedBy: uid,

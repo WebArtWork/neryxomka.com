@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { HttpService } from '@wawjs/ngx-http';
 import { FirebaseError } from 'firebase/app';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDocFromServer } from 'firebase/firestore';
 import { firstValueFrom } from 'rxjs';
 import { NeryxomkaFirebaseService } from './neryxomka-firebase.service';
 
@@ -43,14 +43,21 @@ export class PropertyShareService {
 	}
 
 	async share(propertyId: string): Promise<LoadResult<PropertyShare>> {
+		// without a token the property is read as a guest: a public one still opens
+		const offline = await this._firebase.connect().then(
+			() => null,
+			(error: unknown) => String((error as Error)?.message ?? error),
+		);
 		try {
-			await this._firebase.connect();
-			const snap = await getDoc(doc(this._firebase.db, PROPERTY_SHARES, propertyId));
+			// from the server: the rules do not check what is cached
+			const snap = await getDocFromServer(doc(this._firebase.db, PROPERTY_SHARES, propertyId));
 			if (!snap.exists()) return { ok: false, reason: 'missing' };
 			return { ok: true, value: { ...(snap.data() as Omit<PropertyShare, 'id'>), id: snap.id } };
 		} catch (error) {
 			return error instanceof FirebaseError && error.code === 'permission-denied'
-				? { ok: false, reason: 'forbidden' }
+				? offline
+					? { ok: false, reason: 'error', message: offline }
+					: { ok: false, reason: 'forbidden' }
 				: { ok: false, reason: 'error', message: String((error as Error)?.message ?? error) };
 		}
 	}

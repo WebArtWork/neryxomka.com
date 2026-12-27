@@ -303,6 +303,44 @@ function floorObjects(
 	});
 }
 
+/** The parts this editor reads and writes; everything else in a scene belongs to someone else. */
+const OWN_PARTS = ['exterior', 'inner', 'opening', 'room', 'piece', 'infra', 'finroom', 'finwall', 'floor'];
+
+/**
+ * `next` with everything of the stored scene that this editor does not know: objects of other apps (unless what they
+ * were attached to is gone), scene fields and metadata.
+ */
+export function keepForeign(stored: SceneDocument | null | undefined, next: SceneDocument): SceneDocument {
+	if (!stored) return next;
+	const ids = new Set(next.objects.map((object) => object.id));
+	let rest = (stored.objects ?? []).filter((object) => {
+		if (object.id === VROOM_ROOT_ID || ids.has(object.id) || object.metadata?.tags?.includes('vroom:derived')) return false;
+		const props = vroomProps(object);
+		return !props || !OWN_PARTS.includes(str(props['part']));
+	});
+	const kept: SceneObjectData[] = [];
+	// parents first: a kept object may hang on another kept one
+	for (;;) {
+		const ready = rest.filter((object) => !object.parentId || ids.has(object.parentId));
+		if (!ready.length) break;
+		for (const object of ready) ids.add(object.id);
+		kept.push(...ready);
+		rest = rest.filter((object) => !ready.includes(object));
+	}
+
+	return {
+		...stored,
+		...next,
+		objects: [...next.objects, ...kept],
+		metadata: {
+			...stored.metadata,
+			...next.metadata,
+			tags: [...new Set([...(stored.metadata?.tags ?? []), ...(next.metadata?.tags ?? [])])],
+			properties: { ...stored.metadata?.properties, ...next.metadata?.properties },
+		},
+	};
+}
+
 // ------------------------------------------------------------------ reading
 
 const num = (value: unknown, fallback = 0): number =>
@@ -466,8 +504,10 @@ export function vroomFromScene(doc: SceneDocument, fallbackName = ''): VroomBuil
 	const floors: VroomProject[] = [];
 	for (let level = 0; level < levels; level++) {
 		const group = groups.find((e) => num(e.p['index']) === level);
-		const floor = readFloor(all, level, name, level === 0 ? rp : (group?.p ?? null));
-		if (!floor.floorName && levels > 1) floor.floorName = group?.object.name || defaultFloorName(level);
+		const props = level === 0 ? rp : (group?.p ?? null);
+		const floor = readFloor(all, level, name, props);
+		// an empty saved name was cleared on purpose
+		if (typeof props?.['floorName'] !== 'string' && levels > 1) floor.floorName = group?.object.name || defaultFloorName(level);
 		floors.push(floor);
 	}
 

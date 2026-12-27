@@ -461,6 +461,7 @@ export class VroomFurnitureEditor {
 	// ------------------------------------------------------------------ history
 
 	undo(): void {
+		if (this.dragging) return;
 		const current = this.project();
 		const prev = current ? this._history.undo(current) : null;
 		if (!prev) {
@@ -475,6 +476,7 @@ export class VroomFurnitureEditor {
 	}
 
 	redo(): void {
+		if (this.dragging) return;
 		const current = this.project();
 		const next = current ? this._history.redo(current) : null;
 		if (!next) {

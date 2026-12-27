@@ -113,8 +113,8 @@
 						<label><span translate>Ширина, м</span><input type="number" pInputText step="0.05" [ngModel]="d.width" (ngModelChange)="patchDoor({ width: $event })" /></label>
 						<label><span translate>Висота, м</span><input type="number" pInputText step="0.05" [ngModel]="d.height" (ngModelChange)="patchDoor({ height: $event })" /></label>
 					</div>
-					<label class="walls__check"><input type="checkbox" pCheckbox binary [ngModel]="d.hingeEnd" (ngModelChange)="patchDoor({ hingeEnd: $event })" /><span translate>Петлі з іншого боку</span></label>
-					<label class="walls__check"><input type="checkbox" pCheckbox binary [ngModel]="d.swingBack" (ngModelChange)="patchDoor({ swingBack: $event })" /><span translate>Відчиняються в інший бік</span></label>
+					<label class="walls__check"><p-checkbox binary [ngModel]="d.hingeEnd" (ngModelChange)="patchDoor({ hingeEnd: $event })" /><span translate>Петлі з іншого боку</span></label>
+					<label class="walls__check"><p-checkbox binary [ngModel]="d.swingBack" (ngModelChange)="patchDoor({ swingBack: $event })" /><span translate>Відчиняються в інший бік</span></label>
 				} @else if (tool() === 'window') {
 					@let w = ed.window();
 					<p class="walls__note" translate>Клацни стіну, щоб поставити вікно.</p>
@@ -135,9 +135,9 @@
 						<label><span translate>Висота, м</span><input type="number" pInputText step="0.05" [(ngModel)]="opening.height" /></label>
 					</div>
 					@if (!so.op.window) {
-						<label class="walls__check"><input type="checkbox" pCheckbox binary [ngModel]="so.op.closed" (ngModelChange)="doorFlag('closed', $event)" /><span translate>Зачинені</span></label>
-						<label class="walls__check"><input type="checkbox" pCheckbox binary [ngModel]="so.op.hingeEnd" (ngModelChange)="doorFlag('hingeEnd', $event)" /><span translate>Петлі з іншого боку</span></label>
-						<label class="walls__check"><input type="checkbox" pCheckbox binary [ngModel]="so.op.swingBack" (ngModelChange)="doorFlag('swingBack', $event)" /><span translate>Відчиняються в інший бік</span></label>
+						<label class="walls__check"><p-checkbox binary [ngModel]="so.op.closed" (ngModelChange)="doorFlag('closed', $event)" /><span translate>Зачинені</span></label>
+						<label class="walls__check"><p-checkbox binary [ngModel]="so.op.hingeEnd" (ngModelChange)="doorFlag('hingeEnd', $event)" /><span translate>Петлі з іншого боку</span></label>
+						<label class="walls__check"><p-checkbox binary [ngModel]="so.op.swingBack" (ngModelChange)="doorFlag('swingBack', $event)" /><span translate>Відчиняються в інший бік</span></label>
 					}
 					<div class="walls__row">
 						<button type="button" pButton (click)="applyOpening()"><span translate>Застосувати</span></button>

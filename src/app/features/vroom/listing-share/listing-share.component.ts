@@ -34,27 +34,32 @@ export class ListingShareComponent {
 	newViewerId = '';
 
 	async setVisibility(visibility: ShareVisibility): Promise<void> {
-		await this._update({ visibility });
+		await this._update(() => ({ visibility }));
 	}
 
 	async addViewer(): Promise<void> {
 		const id = this.newViewerId.trim();
-		const viewers = this.settings().viewers;
-		if (!id || viewers.includes(id)) return;
-		if (await this._update({ viewers: [...viewers, id] })) this.newViewerId = '';
+		if (!id || this.settings().viewers.includes(id)) return;
+		if (await this._update((share) => ({ viewers: [...new Set([...share.viewers, id])] }))) this.newViewerId = '';
 	}
 
 	async removeViewer(id: string): Promise<void> {
-		await this._update({ viewers: this.settings().viewers.filter((viewer) => viewer !== id) });
+		await this._update((share) => ({ viewers: share.viewers.filter((viewer) => viewer !== id) }));
 	}
 
-	private async _update(patch: Partial<Pick<PropertyShare, 'visibility' | 'viewers'>>): Promise<boolean> {
-		// every change sends the whole viewer list: never start one from a stale list
+	private async _update(
+		change: (share: PropertyShare) => Partial<Pick<PropertyShare, 'visibility' | 'viewers'>>,
+	): Promise<boolean> {
+		// every change sends the whole viewer list, so it starts from the stored one: another tab may have changed it
 		if (this.busy()) return false;
 		this.busy.set(true);
 		this.message.set('');
 		try {
-			this.changed.emit(await this._shares.update(this.propertyId(), patch));
+			const propertyId = this.propertyId();
+			const stored = await this._shares.share(propertyId);
+			if (!stored.ok) throw new Error('Не вдалося прочитати налаштування доступу.');
+			const share = await this._shares.update(propertyId, change(stored.value));
+			if (propertyId === this.propertyId()) this.changed.emit(share);
 			return true;
 		} catch (error) {
 			this.message.set(String((error as Error)?.message ?? error));

@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { UserService } from '@wawjs/ngx-bos';
 import { HttpService } from '@wawjs/ngx-http';
@@ -5,6 +6,9 @@ import { FirebaseApp, FirebaseOptions, getApps, initializeApp } from 'firebase/a
 import { Auth, inMemoryPersistence, initializeAuth, signInWithCustomToken, signOut } from 'firebase/auth';
 import { Firestore, getFirestore } from 'firebase/firestore';
 import { firstValueFrom } from 'rxjs';
+
+/** Firebase renews its session by itself, so the API is asked again this often whether the user is still signed in. */
+const SESSION_CHECK_MS = 10 * 60_000;
 
 /**
  * One Firebase project as seen from neryxomka. Neryxomka users sign in to the waw API, not to Firebase, so
@@ -20,6 +24,8 @@ export abstract class WebFirebase {
 	private _app: FirebaseApp | null = null;
 	private _auth: Auth | null = null;
 	private _connecting: Promise<string | null> | null = null;
+	/** when the API last confirmed the session */
+	private _confirmedAt = 0;
 
 	protected constructor(
 		private readonly _options: FirebaseOptions,
@@ -68,23 +74,38 @@ export abstract class WebFirebase {
 			const userId = this.userId;
 			const current = this.auth.currentUser;
 
-			if (current?.uid === (userId ? `web-${userId}` : undefined)) return userId;
+			const matches = current?.uid === (userId ? `web-${userId}` : undefined);
+			if (matches && (!userId || Date.now() - this._confirmedAt < SESSION_CHECK_MS)) return userId;
 			// never go on as the previous user, also when the token request fails
-			if (current) await signOut(this.auth);
+			if (current && !matches) await signOut(this.auth);
 			if (!userId) continue;
 
-			const response = (await firstValueFrom(
-				this._http.post('/api/neryxomka/firebase-token', { project: this._project }),
-			)) as { token?: string } | false;
+			let response: { token?: string } | false;
+			try {
+				response = (await firstValueFrom(
+					this._http.post('/api/neryxomka/firebase-token', { project: this._project }),
+				)) as { token?: string } | false;
+			} catch (error) {
+				const refused = error instanceof HttpErrorResponse && (error.status === 401 || error.status === 403);
+				if (this.userId !== userId) continue;
+				// the API is out of reach: a session it confirmed before goes on for now
+				if (matches && !refused) return userId;
+				if (this.auth.currentUser) await signOut(this.auth);
+				throw error;
+			}
 
 			if (this.userId !== userId) continue;
-			if (!response || !response.token) throw new Error(`Не вдалося підключитися до ${this._label}.`);
+			if (!response || !response.token) {
+				if (this.auth.currentUser) await signOut(this.auth);
+				throw new Error(`Не вдалося підключитися до ${this._label}.`);
+			}
 
 			const { user } = await signInWithCustomToken(this.auth, response.token);
 			if (user.uid !== `web-${userId}`) {
 				await signOut(this.auth);
 				throw new Error(`Не вдалося підключитися до ${this._label}.`);
 			}
+			this._confirmedAt = Date.now();
 		}
 	}
 }

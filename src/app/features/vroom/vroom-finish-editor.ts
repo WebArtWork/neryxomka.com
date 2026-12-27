@@ -80,13 +80,19 @@ export class VroomFinishEditor {
 		return rooms ? rooms.rooms.map((_, i) => ({ index: i, title: roomTitle(rooms, i) })) : [];
 	});
 
+	private readonly _runs = computed<WallRun[]>(() => {
+		const project = this.project();
+		const rooms = this.rooms();
+		return project && rooms ? buildFinishSurfaces(project, rooms, { ceilings: false }).runs : [];
+	});
+
 	/** The records of the chosen wall's own covering: anywhere on the same wall face, as the renderer reads them. */
 	private readonly _ownRecords = computed<VroomWallFinish[]>(() => {
 		const project = this.project();
 		const rooms = this.rooms();
 		const wall = this.wall();
 		if (!project || !rooms || !wall || !project.finWalls.length) return [];
-		const runs = buildFinishSurfaces(project, rooms, { ceilings: false }).runs;
+		const runs = this._runs();
 		const runOf = (w: { x: number; z: number; nx: number; nz: number }) =>
 			findWallRun(runs, rooms, { x: w.x, z: w.z }, { x: w.nx, z: w.nz });
 		const chosen = runOf(wall);
@@ -175,6 +181,8 @@ export class VroomFinishEditor {
 		if (!rooms) return false;
 		const room = rooms.roomAt({ x: point.x + normal.x * 0.3, z: point.z + normal.z * 0.3 });
 		if (room < 0) return false;
+		// the end of a free-standing wall takes no covering
+		if (findWallRun(this._runs(), rooms, point, normal) < 0) return false;
 		this.roomPoint.set(rooms.rooms[room].point);
 		this.wall.set({ x: point.x, z: point.z, nx: normal.x, nz: normal.z });
 		this.say('');
@@ -186,7 +194,7 @@ export class VroomFinishEditor {
 		const project = this.project();
 		const rooms = this.rooms();
 		if (!project || !rooms || !rooms.ok) return false;
-		const runs = buildFinishSurfaces(project, rooms, { ceilings: false }).runs;
+		const runs = this._runs();
 		let best: { run: WallRun; t: number; d: number } | null = null;
 		for (const run of runs) {
 			const rx = p.x - run.o.x;

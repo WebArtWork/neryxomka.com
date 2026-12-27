@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { doc, getDoc, runTransaction } from 'firebase/firestore';
+import { doc, getDocFromServer, runTransaction } from 'firebase/firestore';
 import { NeryxomkaFirebaseService } from '../neryxomka/neryxomka-firebase.service';
 import { PropertyShare, PropertyShareService } from '../neryxomka/property-share.service';
 import { PropertyTour, emptyTour } from './tour.interface';
@@ -38,7 +38,7 @@ export class TourService {
 		if (!share.ok) return share;
 
 		try {
-			const snap = await getDoc(doc(this._firebase.db, TOURS, propertyId));
+			const snap = await getDocFromServer(doc(this._firebase.db, TOURS, propertyId));
 			const data = snap.exists() ? (snap.data() as Partial<PropertyTour>) : null;
 			const canEdit = this._shares.isOwner(share.value) || (await this._firebase.isAdmin());
 			return {

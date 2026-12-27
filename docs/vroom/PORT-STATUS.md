@@ -49,6 +49,8 @@ and `/property/:id/3d/:editMode` with `walls`, `furniture`, `infra` or `finish`.
 - **Tour photos have public links.** Privacy covers the tour document. The panoramas are on the public CDN, so
   whoever has a photo's direct link can open it after the tour is made private or a viewer is removed. Closing
   this needs signed or proxied file links in the API.
+- **Viewer lists are replaced as a whole.** The site reads the stored list right before it changes it, but two
+  changes within the same moment can still overwrite each other. Closing this needs add and remove calls in the API.
 
 ## Before it works live
 

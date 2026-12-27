@@ -8,6 +8,8 @@ import {
 	WINDOW_HEIGHT,
 	WINDOW_SILL,
 	WallKind,
+	cloneProject,
+	fitResized,
 	isError,
 } from './vroom-walls';
 
@@ -138,7 +140,17 @@ export class VroomWallsEditor {
 	}
 
 	endDrag(message = 'Змінено.'): void {
-		if (this._dragChanged) this.say(message);
+		const start = this._dragStart;
+		const current = this.project();
+		if (this._dragChanged && start && current) {
+			// checked at the end only: a wall may get short and long again in one drag
+			const fitted = cloneProject(current);
+			if (fitResized(start, fitted)) {
+				this._commit(fitted);
+				message += ' Двері чи вікна, що не вміщуються, прибрано.';
+			}
+			this.say(message);
+		}
 		this._dragStart = null;
 		this._dragChanged = false;
 	}
@@ -150,6 +162,7 @@ export class VroomWallsEditor {
 	// ------------------------------------------------------------------ history
 
 	undo(): void {
+		if (this.dragging) return;
 		const current = this.project();
 		const prev = current ? this._history.undo(current) : null;
 		if (!prev) {
@@ -163,6 +176,7 @@ export class VroomWallsEditor {
 	}
 
 	redo(): void {
+		if (this.dragging) return;
 		const current = this.project();
 		const next = current ? this._history.redo(current) : null;
 		if (!next) {

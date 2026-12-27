@@ -19,7 +19,7 @@
 					<i class="pi pi-eye"></i>
 					<span translate>Перегляд</span>
 				</a>
-				<button type="button" pButton outlined [disabled]="!dirty() || busy()" (click)="discard()">
+				<button type="button" pButton outlined [disabled]="!dirty() || busy() || uploading()" (click)="discard()">
 					<i class="pi pi-undo"></i>
 					<span translate>Скасувати зміни</span>
 				</button>
@@ -191,7 +191,7 @@
 												[(ngModel)]="linkTarget"
 												appendTo="body"
 											/>
-											<button type="button" pButton [disabled]="!linkTarget" (click)="addLink()">
+											<button type="button" pButton [disabled]="!linkTarget || !aimed()" (click)="addLink()">
 												<span translate>Додати</span>
 											</button>
 										</div>

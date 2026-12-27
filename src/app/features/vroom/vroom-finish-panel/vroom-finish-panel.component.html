@@ -16,7 +16,7 @@
 		<button type="button" pButton outlined size="small" icon="pi pi-undo" [disabled]="!ed.canUndo" (click)="ed.undo()" title="Скасувати"></button>
 		<button type="button" pButton outlined size="small" icon="pi pi-refresh" [disabled]="!ed.canRedo" (click)="ed.redo()" title="Повернути"></button>
 		<label class="fin__check">
-			<input type="checkbox" pCheckbox binary [ngModel]="ed.showCeiling()" (ngModelChange)="setShowCeiling($event)" />
+			<p-checkbox binary [ngModel]="ed.showCeiling()" (ngModelChange)="setShowCeiling($event)" />
 			<span translate>Показати стелю</span>
 		</label>
 	</div>

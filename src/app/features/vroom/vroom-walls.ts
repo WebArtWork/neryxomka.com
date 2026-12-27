@@ -82,6 +82,7 @@ export function closeContour(project: VroomProject): EditResult {
 
 	const p = cloneProject(project);
 	p.closed = true;
+	fitResized(project, p);
 	return { project: p, message: `Контур замкнено, останній кут підтягнуто на ${f2(gap)} м.` };
 }
 
@@ -157,7 +158,28 @@ export function updateWall(
 		}
 	}
 
+	if (fitResized(project, p)) message += ' Двері чи вікна, що не вміщуються, прибрано.';
 	return { project: p, message };
+}
+
+/**
+ * Drops the openings that no longer fit in the walls whose length changed between `before` and `after` (which is
+ * edited in place). The walls of both must be the same ones. Returns true when an opening was dropped.
+ */
+export function fitResized(before: VroomProject, after: VroomProject): boolean {
+	let dropped = false;
+	for (const kind of [1, 2] as const) {
+		for (let i = 0; i < Math.min(wallCount(before, kind), wallCount(after, kind)); i++) {
+			const length = distance(...wallLine(after, kind, i));
+			if (Math.abs(length - distance(...wallLine(before, kind, i))) < 0.001) continue;
+			const wall = kind === 1 ? after.walls[i] : after.inner[i];
+			const fitting = fitOpenings(wall.openings, length);
+			if (fitting.length === (wall.openings ?? []).length) continue;
+			wall.openings = fitting;
+			dropped = true;
+		}
+	}
+	return dropped;
 }
 
 export function deleteWall(project: VroomProject, i: number): EditResult {
