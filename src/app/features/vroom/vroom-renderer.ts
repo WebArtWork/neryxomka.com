@@ -514,7 +514,7 @@ export class VroomRenderer {
 	}
 
 	/** Quads of the plan as a Three.js mesh (z mirrored, winding reversed, flat normals). */
-	private _mesh(list: QuadList, material: Material, name: string): Mesh | null {
+	private _mesh(list: QuadList, name: string, color: number, extra?: Partial<MeshStandardMaterial>): Mesh | null {
 		if (list.empty) return null;
 		const positions: number[] = [];
 		const push = (p: { x: number; y: number; z: number }) => positions.push(p.x, p.y, -p.z);
@@ -527,7 +527,7 @@ export class VroomRenderer {
 		const geometry = new BufferGeometry();
 		geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
 		geometry.computeVertexNormals();
-		const mesh = new Mesh(geometry, material);
+		const mesh = new Mesh(geometry, this._material(color, extra));
 		mesh.name = name;
 		return mesh;
 	}
@@ -544,14 +544,10 @@ export class VroomRenderer {
 		}
 
 		const meshes = [
-			this._mesh(geometry.exterior, this._material(COLORS.exterior), 'ExteriorWalls'),
-			this._mesh(geometry.interior, this._material(COLORS.interior), 'InteriorWalls'),
-			this._mesh(geometry.wood, this._material(COLORS.wood), 'DoorsAndFrames'),
-			this._mesh(
-				geometry.glass,
-				this._material(COLORS.glass, { transparent: true, opacity: 0.28, roughness: 0.1 }),
-				'WindowGlass',
-			),
+			this._mesh(geometry.exterior, 'ExteriorWalls', COLORS.exterior),
+			this._mesh(geometry.interior, 'InteriorWalls', COLORS.interior),
+			this._mesh(geometry.wood, 'DoorsAndFrames', COLORS.wood),
+			this._mesh(geometry.glass, 'WindowGlass', COLORS.glass, { transparent: true, opacity: 0.28, roughness: 0.1 }),
 		];
 
 		for (const mesh of meshes) if (mesh) target.add(mesh);
@@ -1089,6 +1085,7 @@ export class VroomRenderer {
 
 	private _disposeStatic(entry: StaticFloor): void {
 		this._clearGroup(entry.apartment);
+		entry.furniture.run++; // a load still on its way releases its models itself
 		this._releaseFurniture(entry.furniture);
 		this._others.remove(entry.group);
 	}

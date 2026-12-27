@@ -256,6 +256,12 @@
 								</li>
 							}
 						</ul>
+						@if (failed()) {
+							<p class="p3d__error" translate>Не всі проєкти вдалося завантажити.</p>
+							<button type="button" pButton outlined size="small" [disabled]="busy()" (click)="load(propertyId())">
+								<span translate>Спробувати ще раз</span>
+							</button>
+						}
 						@if (canEdit()) {
 							<div class="p3d__row">
 								<input pInputText [(ngModel)]="newProjectName" placeholder="Назва нового проєкту" />

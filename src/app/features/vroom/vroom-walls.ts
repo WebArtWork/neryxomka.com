@@ -3,6 +3,7 @@
  * .Inner.cs, .Openings.cs, .Rooms.cs, .History.cs). Every function is pure: it takes a project and returns
  * a changed copy, or an error message in Ukrainian (the same texts as VRoom). Plan space, metres.
  */
+import { signal } from '@angular/core';
 import { Vec2, contourGap, contourPoints, distance, distanceToSegment } from './vroom-geometry';
 import { VroomInner, VroomOpening, VroomProject, VroomWall } from './vroom.interface';
 
@@ -146,7 +147,9 @@ export function updateWall(
 	const p = cloneProject(project);
 	p.walls[i] = { ...p.walls[i], width: round(width), height: round(height), angle: round(angle) };
 	let message = `Стіну №${i + 1} змінено.`;
-	if (p.closed) {
+	// the last corner of a closed contour may have been pulled to the start: only a new shape can open it
+	const reshaped = p.walls[i].width !== project.walls[i].width || p.walls[i].angle !== project.walls[i].angle;
+	if (p.closed && reshaped) {
 		const gap = contourGap(p);
 		if (gap >= CLOSE_TOLERANCE) {
 			p.closed = false;
@@ -715,25 +718,41 @@ const HISTORY_LIMIT = 100;
 export class VroomHistory {
 	private _undo: string[] = [];
 	private _redo: string[] = [];
+	/** the redo steps that the last push() removed */
+	private _dropped: string[] = [];
+	private readonly _version = signal(0);
 
 	get canUndo(): boolean {
+		this._version();
 		return this._undo.length > 0;
 	}
 
 	get canRedo(): boolean {
+		this._version();
 		return this._redo.length > 0;
 	}
 
 	push(project: VroomProject): void {
 		this._undo.push(JSON.stringify(project));
 		if (this._undo.length > HISTORY_LIMIT) this._undo.shift();
+		this._dropped = this._redo;
 		this._redo = [];
+		this._version.update((v) => v + 1);
+	}
+
+	/** Takes the last push() back (a rejected change): it is no step of the history, and redo works as before. */
+	drop(): void {
+		this._undo.pop();
+		this._redo = this._dropped;
+		this._dropped = [];
+		this._version.update((v) => v + 1);
 	}
 
 	undo(current: VroomProject): VroomProject | null {
 		const prev = this._undo.pop();
 		if (!prev) return null;
 		this._redo.push(JSON.stringify(current));
+		this._version.update((v) => v + 1);
 		return JSON.parse(prev) as VroomProject;
 	}
 
@@ -741,11 +760,14 @@ export class VroomHistory {
 		const next = this._redo.pop();
 		if (!next) return null;
 		this._undo.push(JSON.stringify(current));
+		this._version.update((v) => v + 1);
 		return JSON.parse(next) as VroomProject;
 	}
 
 	clear(): void {
 		this._undo = [];
 		this._redo = [];
+		this._dropped = [];
+		this._version.update((v) => v + 1);
 	}
 }

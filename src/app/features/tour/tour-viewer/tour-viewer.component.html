@@ -25,6 +25,8 @@
 			@if (canFullscreen()) {
 				<button
 					type="button"
+					pButton
+					text
 					class="tour__round"
 					(click)="toggleFullscreen()"
 					[attr.aria-label]="isFullscreen() ? 'Вийти з повноекранного режиму' : 'На весь екран'"
@@ -33,16 +35,16 @@
 				</button>
 			}
 			<div class="tour__zoom">
-				<button type="button" (click)="zoom(-10)" aria-label="Наблизити"><i class="pi pi-plus"></i></button>
-				<button type="button" (click)="zoom(10)" aria-label="Віддалити"><i class="pi pi-minus"></i></button>
+				<button type="button" pButton text (click)="zoom(-10)" aria-label="Наблизити"><i class="pi pi-plus"></i></button>
+				<button type="button" pButton text (click)="zoom(10)" aria-label="Віддалити"><i class="pi pi-minus"></i></button>
 			</div>
 		</div>
 
 		@if (scenes().length > 1) {
-			<button type="button" class="tour__round tour__prev" (click)="select(index() - 1)" aria-label="Попередня панорама">
+			<button type="button" pButton text class="tour__round tour__prev" (click)="select(index() - 1)" aria-label="Попередня панорама">
 				<i class="pi pi-chevron-left"></i>
 			</button>
-			<button type="button" class="tour__round tour__next" (click)="select(index() + 1)" aria-label="Наступна панорама">
+			<button type="button" pButton text class="tour__round tour__next" (click)="select(index() + 1)" aria-label="Наступна панорама">
 				<i class="pi pi-chevron-right"></i>
 			</button>
 		}
@@ -61,7 +63,7 @@
 		} @else if (loadError()) {
 			<div class="tour__center tour__error">
 				<p translate="Не вдалося завантажити панораму."></p>
-				<button type="button" class="tour__pill" (click)="retry()" translate="Спробувати ще раз"></button>
+				<button type="button" pButton text class="tour__pill" (click)="retry()" translate="Спробувати ще раз"></button>
 			</div>
 		} @else if (editing()) {
 			<div class="tour__cross"><i class="pi pi-plus"></i></div>
@@ -83,6 +85,8 @@
 			@for (scene of scenes(); track scene.id; let i = $index) {
 				<button
 					type="button"
+					pButton
+					text
 					class="tour__thumb"
 					[class.tour__thumb--on]="i === index()"
 					[attr.aria-current]="i === index()"

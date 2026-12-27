@@ -200,21 +200,23 @@ export function applyFinish(
 	return { project: p, message };
 }
 
-/** Lays a covering (or "" to take it off, leaving the wall bare) on the one wall that was clicked. */
-export function applyWallFinish(project: VroomProject, wall: VroomWallFinish): EditResult {
+/**
+ * Lays a covering (or "" to take it off, leaving the wall bare) on the one wall that was clicked. `own` are the
+ * records that wall already has.
+ */
+export function applyWallFinish(project: VroomProject, wall: VroomWallFinish, own: VroomWallFinish[]): EditResult {
 	if (wall.id && !findFinish(wall.id)) return { error: 'Такого покриття немає в каталозі.' };
 	const p = cloneProject(project);
-	p.finWalls = p.finWalls.filter((w) => !(Math.hypot(w.x - wall.x, w.z - wall.z) < 0.15 && w.nx * wall.nx + w.nz * wall.nz > 0.9));
+	p.finWalls = project.finWalls.filter((w) => !own.includes(w)).map((w) => ({ ...w }));
 	p.finWalls.push({ x: wall.x, z: wall.z, nx: wall.nx, nz: wall.nz, id: wall.id || FINISH_NONE });
 	return { project: p, message: wall.id ? 'Покриття покладено на стіну.' : 'Покриття знято зі стіни.' };
 }
 
 /** Takes the own covering of the wall off the record: the wall follows its room again. */
-export function resetWallFinish(project: VroomProject, wall: { x: number; z: number; nx: number; nz: number }): EditResult {
+export function resetWallFinish(project: VroomProject, own: VroomWallFinish[]): EditResult {
 	const p = cloneProject(project);
-	const before = p.finWalls.length;
-	p.finWalls = p.finWalls.filter((w) => !(Math.hypot(w.x - wall.x, w.z - wall.z) < 0.15 && w.nx * wall.nx + w.nz * wall.nz > 0.9));
-	if (p.finWalls.length === before) return { error: 'У цієї стіни немає власного покриття.' };
+	p.finWalls = project.finWalls.filter((w) => !own.includes(w)).map((w) => ({ ...w }));
+	if (p.finWalls.length === project.finWalls.length) return { error: 'У цієї стіни немає власного покриття.' };
 	return { project: p, message: 'Стіна знову як уся кімната.' };
 }
 

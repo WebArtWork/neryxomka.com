@@ -87,6 +87,17 @@
 					}
 				</div>
 			} @else {
+				@if (conflict() !== null) {
+					<div class="ptour__conflict" role="alert">
+						<p translate>Цей тур уже змінили в іншому місці. Оберіть, яку версію залишити.</p>
+						<button type="button" pButton outlined size="small" [disabled]="busy()" (click)="takeTheirs()">
+							<span translate>Відкрити нову версію</span>
+						</button>
+						<button type="button" pButton severity="danger" size="small" [disabled]="busy()" (click)="keepMine()">
+							<span translate>Замінити моєю</span>
+						</button>
+					</div>
+				}
 				<div class="ptour__body" [class.ptour__body--edit]="edit()">
 					<app-tour-viewer [scenes]="scenes()" [(active)]="activeId" [editing]="edit()" />
 
@@ -96,6 +107,9 @@
 								<h2 translate>Панорами</h2>
 								<p class="ptour__note" translate>
 									Сферичні фото 2:1 (еквіректангулярні) з 360° камери або телефона. Великі фото стискаються перед завантаженням.
+								</p>
+								<p class="ptour__note" translate>
+									Приватність закриває сам тур, але не файли фото: хто має пряме посилання на фото, зможе його відкрити.
 								</p>
 								<input #files type="file" accept="image/*" multiple hidden (change)="addPhotos(files)" />
 								<button type="button" pButton [disabled]="uploading()" (click)="files.click()">

@@ -55,13 +55,14 @@ export class VroomWallsEditor {
 		swingBack: false,
 	});
 
-	private readonly _history = new VroomHistory();
 	private _dragStart: VroomProject | null = null;
 	private _dragChanged = false;
 
 	constructor(
 		readonly project: () => VroomProject | null,
 		private readonly _commit: (project: VroomProject) => void,
+		/** shared by all editors of the page: a step holds the whole floor */
+		private readonly _history: VroomHistory,
 	) {}
 
 	get canUndo(): boolean {

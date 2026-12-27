@@ -1,6 +1,6 @@
 // Writes src/data/property/property.json into the `properties` collection of the Neryxomka Firebase
 // (neryxomka-app), one document per property, the document id being the property's _id. Existing documents
-// are overwritten. Uses the Firebase CLI login of whoever runs it (`firebase login`), no service key:
+// are overwritten. Uses the Firebase CLI account of this folder (`firebase login`, `firebase login:use`), no service key:
 //
 //   node tools/seed-properties.mjs            write
 //   node tools/seed-properties.mjs --dry-run  only print what would be written
@@ -32,9 +32,8 @@ function fields(object) {
 async function accessToken() {
 	const root = execSync('npm root -g').toString().trim();
 	const require = createRequire(join(root, 'firebase-tools', 'package.json'));
-	const { configstore } = require('./lib/configstore.js');
 	const auth = require('./lib/auth.js');
-	const tokens = configstore.get('tokens');
+	const tokens = auth.getProjectDefaultAccount(process.cwd())?.tokens;
 	if (!tokens?.refresh_token) throw new Error('Run `firebase login` first.');
 	const result = await auth.getAccessToken(tokens.refresh_token, []);
 	return result.access_token;

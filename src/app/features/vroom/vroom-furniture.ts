@@ -7,7 +7,7 @@
  * bottom of the model at y; `angle` is the Unity yaw: the front of the model (local +z) looks along
  * (sin angle, cos angle).
  */
-import { Vec2, contourPoints, doorLeafDir, openingSpan } from './vroom-geometry';
+import { Vec2, contourPoints, doorLeafDir, innerEnds, openingSpan } from './vroom-geometry';
 import { VROOM_WALL_THICKNESS, VroomPiece, VroomProject } from './vroom.interface';
 import { EditResult, opsOf, snapPoint, wallCount, wallLine } from './vroom-walls';
 
@@ -136,10 +136,12 @@ export interface Blocker {
  */
 export function blockers(project: VroomProject): Blocker[] {
 	const list: Blocker[] = [];
+	const points = contourPoints(project);
 
 	for (const kind of [1, 2] as const) {
 		for (let i = 0; i < wallCount(project, kind); i++) {
-			const [a, b] = wallLine(project, kind, i);
+			// an interior wall is drawn up to the exterior wall it stops short of
+			const [a, b] = kind === 2 ? innerEnds(project, points, project.inner[i]) : wallLine(project, kind, i);
 			const half = (kind === 2 ? project.inner[i].thickness : VROOM_WALL_THICKNESS) / 2;
 			const height = kind === 2 ? project.inner[i].height : project.walls[i].height;
 			const poly = wallBox(a, b, half);

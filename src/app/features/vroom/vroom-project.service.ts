@@ -83,14 +83,18 @@ export class VroomProjectService {
 
 	/**
 	 * The projects of a property, read one by one from its projectIds (the rules check each project's own
-	 * access, which a list query cannot do). Projects the caller may not read are skipped.
+	 * access, which a list query cannot do). Deleted projects and those the caller may not read are skipped;
+	 * `failed` are the ids that could not be loaded (network, API).
 	 */
-	async projectsOf(share: PropertyShare): Promise<VroomProjectEntry[]> {
+	async projectsOf(share: PropertyShare): Promise<{ entries: VroomProjectEntry[]; failed: string[] }> {
 		const results = await Promise.all(share.projectIds.map((id) => this.project(id)));
-		return results
-			.filter((result): result is { ok: true; value: VroomProjectEntry } => result.ok)
-			.map((result) => result.value)
-			.sort((a, b) => a.doc.createdAt - b.doc.createdAt);
+		const entries: VroomProjectEntry[] = [];
+		const failed: string[] = [];
+		results.forEach((result, index) => {
+			if (result.ok) entries.push(result.value);
+			else if (result.reason === 'error') failed.push(share.projectIds[index]);
+		});
+		return { entries: entries.sort((a, b) => a.doc.createdAt - b.doc.createdAt), failed };
 	}
 
 	/** Every VRoom project, newest first (admins only: the rules refuse the list to anyone else). */
@@ -125,7 +129,17 @@ export class VroomProjectService {
 		};
 
 		await setDoc(ref, record);
-		await this._shares.link(propertyId, ref.id);
+		try {
+			await this._shares.link(propertyId, ref.id);
+		} catch (error) {
+			// the answer may have been lost after the API linked it; a project that is not linked is removed
+			const snap = await getDoc(ref);
+			if (snap.exists() && (snap.data() as VroomProjectDoc).listingId !== propertyId) {
+				await deleteDoc(ref);
+				throw error;
+			}
+			if (!snap.exists()) throw error;
+		}
 		return { id: ref.id, doc: { ...record, listingId: propertyId }, building };
 	}
 

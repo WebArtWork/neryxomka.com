@@ -12,6 +12,7 @@ import {
 	untracked,
 	viewChild,
 } from '@angular/core';
+import { ButtonModule } from '@wawjs/ngx-prime/button';
 import { TranslateDirective } from '@wawjs/ngx-translate';
 import {
 	CircleGeometry,
@@ -52,7 +53,7 @@ const CLICK_TOLERANCE = 6;
  */
 @Component({
 	selector: 'app-tour-viewer',
-	imports: [TranslateDirective],
+	imports: [ButtonModule, TranslateDirective],
 	templateUrl: './tour-viewer.component.html',
 	styleUrl: './tour-viewer.component.scss',
 })
@@ -125,7 +126,14 @@ export class TourViewerComponent {
 			untracked(() => {
 				if (!this._renderer) return;
 				if ((scene?.src ?? '') !== this._loadedSrc) this._load(false);
-				else this._syncArrows();
+				else {
+					// back to the photo on screen: another one still loading must not replace it
+					this._loadToken++;
+					this._startLon = 0;
+					this.loading.set(false);
+					this.loadError.set(false);
+					this._syncArrows();
+				}
 			});
 		});
 

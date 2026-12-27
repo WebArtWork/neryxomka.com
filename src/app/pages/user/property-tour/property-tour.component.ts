@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -11,7 +11,7 @@ import { SelectModule } from '@wawjs/ngx-prime/select';
 import { TranslateDirective } from '@wawjs/ngx-translate';
 import { propertyById } from '../../../features/property/property.data';
 import { TourUploadService } from '../../../features/tour/tour-upload.service';
-import { TourService } from '../../../features/tour/tour.service';
+import { TourConflictError, TourService } from '../../../features/tour/tour.service';
 import { TourViewerComponent } from '../../../features/tour/tour-viewer/tour-viewer.component';
 import { PropertyTour, TourScene, emptyTour, normalizeYaw, oneWayLinks } from '../../../features/tour/tour.interface';
 import { ListingShareComponent } from '../../../features/vroom/listing-share/listing-share.component';
@@ -85,6 +85,8 @@ export class PropertyTourComponent implements UnsavedChanges {
 	readonly saved = signal<PropertyTour>(emptyTour());
 	readonly draft = signal<PropertyTour>(emptyTour());
 	readonly dirty = signal(false);
+	/** The version someone else saved while this copy was open; the user picks which one to keep. */
+	readonly conflict = signal<number | null>(null);
 	readonly tour = computed(() => (this.edit() ? this.draft() : this.saved()));
 	readonly scenes = computed(() => this.tour().scenes);
 
@@ -106,8 +108,13 @@ export class PropertyTourComponent implements UnsavedChanges {
 	private _loadToken = 0;
 	/** the property the working copy belongs to */
 	private _draftOf: string | null = null;
+	/** updatedAt of the stored tour the working copy is based on */
+	private _baseAt = 0;
+	private _destroyed = false;
 
 	constructor() {
+		inject(DestroyRef).onDestroy(() => (this._destroyed = true));
+
 		effect(() => {
 			const propertyId = this.propertyId();
 			this._users.user();
@@ -121,6 +128,12 @@ export class PropertyTourComponent implements UnsavedChanges {
 				if (tour.scenes.some((scene) => scene.id === this.activeId())) return;
 				this.activeId.set(tour.startId && tour.scenes.some((s) => s.id === tour.startId) ? tour.startId : (tour.scenes[0]?.id ?? null));
 			});
+		});
+
+		// a destination is chosen for the scene on screen
+		effect(() => {
+			this.activeId();
+			untracked(() => (this.linkTarget = null));
 		});
 
 		// only owners and admins may edit
@@ -153,6 +166,8 @@ export class PropertyTourComponent implements UnsavedChanges {
 		// a reload of the same property (the user changed) keeps unsaved work
 		if (this._draftOf !== propertyId || !this.dirty()) {
 			this._draftOf = propertyId;
+			this._baseAt = result.value.tour.updatedAt;
+			this.conflict.set(null);
 			this.draft.set(structuredClone(result.value.tour));
 			this.dirty.set(false);
 		}
@@ -163,7 +178,9 @@ export class PropertyTourComponent implements UnsavedChanges {
 	async start(): Promise<void> {
 		await this._run(async () => {
 			await this._shares.claim(this.propertyId());
+			if (this._destroyed) return;
 			await this.load(this.propertyId());
+			if (this._destroyed) return;
 			await this._router.navigate(['/property', this.propertyId(), 'tour', 'edit']);
 		});
 	}
@@ -191,7 +208,9 @@ export class PropertyTourComponent implements UnsavedChanges {
 			files.splice(room);
 		}
 
+		const left = () => this._destroyed || propertyId !== this.propertyId();
 		for (const file of files) {
+			if (left()) break;
 			const name = file.name.replace(/\.[^.]+$/, '') || 'Панорама';
 			const item: UploadItem = { id: ++this._uploadId, name, state: 'working' };
 			this.uploads.update((list) => [...list, item]);
@@ -202,11 +221,7 @@ export class PropertyTourComponent implements UnsavedChanges {
 					this._upload.upload(prepared.full, `${base}.webp`),
 					this._upload.upload(prepared.thumb, `${base}-thumb.webp`),
 				]);
-				// another property was opened during the upload
-				if (propertyId !== this.propertyId()) {
-					this.uploads.set([]);
-					return;
-				}
+				if (left()) break;
 				const scene: TourScene = { id: crypto.randomUUID().slice(0, 8), title: name, src, thumb, links: [] };
 				this._patch((tour) => {
 					tour.scenes.push(scene);
@@ -221,6 +236,7 @@ export class PropertyTourComponent implements UnsavedChanges {
 				this._setUpload(item, { state: 'error', note: String((error as Error)?.message ?? error) });
 			}
 		}
+		if (left()) this.uploads.set([]);
 	}
 
 	clearUploads(): void {
@@ -257,6 +273,7 @@ export class PropertyTourComponent implements UnsavedChanges {
 			for (const s of tour.scenes) s.links = s.links.filter((link) => link.to !== scene.id);
 			if (tour.startId === scene.id) tour.startId = tour.scenes[0]?.id ?? null;
 		});
+		if (this.linkTarget === scene.id) this.linkTarget = null;
 	}
 
 	/** Puts an arrow to `linkTarget` where the centre of the view points (one arrow per target). */
@@ -264,7 +281,7 @@ export class PropertyTourComponent implements UnsavedChanges {
 		const from = this.activeId();
 		const to = this.linkTarget;
 		const viewer = this._viewer();
-		if (!from || !to || !viewer) return;
+		if (!from || !to || !viewer || !this.targets().some((target) => target.value === to)) return;
 		const yaw = normalizeYaw(viewer.yaw());
 		this._patch((tour) => {
 			const scene = tour.scenes.find((s) => s.id === from);
@@ -295,15 +312,42 @@ export class PropertyTourComponent implements UnsavedChanges {
 
 	discard(): void {
 		this.draft.set(structuredClone(this.saved()));
+		this._baseAt = this.saved().updatedAt;
+		this.conflict.set(null);
 		this.dirty.set(false);
+	}
+
+	/** Conflict: replace the other version with this one. */
+	async keepMine(): Promise<void> {
+		const updatedAt = this.conflict();
+		if (updatedAt === null) return;
+		this._baseAt = updatedAt;
+		this.conflict.set(null);
+		await this.save();
+	}
+
+	/** Conflict: drop the local changes and open the other version. */
+	async takeTheirs(): Promise<void> {
+		this.dirty.set(false);
+		this.conflict.set(null);
+		await this.load(this.propertyId());
 	}
 
 	async save(): Promise<void> {
 		const propertyId = this.propertyId();
 		const draft = this.draft();
 		await this._run(async () => {
-			const saved = await this._tours.save(propertyId, draft);
+			let saved: PropertyTour;
+			try {
+				saved = await this._tours.save(propertyId, draft, this._baseAt);
+			} catch (error) {
+				if (!(error instanceof TourConflictError)) throw error;
+				if (this._draftOf === propertyId) this.conflict.set(error.updatedAt);
+				return;
+			}
 			if (this._draftOf !== propertyId) return;
+			this._baseAt = saved.updatedAt;
+			this.conflict.set(null);
 			this.saved.set(saved);
 			// every edit replaces the draft: a new one means edits made during the save, still unsaved
 			if (this.draft() !== draft) return;

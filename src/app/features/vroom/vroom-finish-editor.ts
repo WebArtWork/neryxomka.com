@@ -13,11 +13,12 @@ import {
 	FinishSelection,
 	WallRun,
 	buildFinishSurfaces,
+	findWallRun,
 } from './vroom-finish-surfaces';
 import { Vec2 } from './vroom-geometry';
 import { VroomRooms, roomTitle, roomsOf } from './vroom-rooms';
 import { EditResult, VroomHistory, isError } from './vroom-walls';
-import { VroomProject, floorHeight } from './vroom.interface';
+import { VroomProject, VroomWallFinish, floorHeight } from './vroom.interface';
 
 /** The finish editor's reach for a click on a wall in the plan view (metres from the wall face). */
 const WALL_PICK = 0.45;
@@ -46,11 +47,12 @@ export class VroomFinishEditor {
 	/** bumps after every history change, for the undo and redo buttons */
 	readonly historyVersion = signal(0);
 
-	private readonly _history = new VroomHistory();
 
 	constructor(
 		readonly project: () => VroomProject | null,
 		private readonly _commit: (project: VroomProject) => void,
+		/** shared by all editors of the page: a step holds the whole floor */
+		private readonly _history: VroomHistory,
 	) {}
 
 	/** The rooms of the floor being edited. */
@@ -78,12 +80,21 @@ export class VroomFinishEditor {
 		return rooms ? rooms.rooms.map((_, i) => ({ index: i, title: roomTitle(rooms, i) })) : [];
 	});
 
-	/** True when the wall record of the chosen wall has a covering of its own. */
-	readonly wallHasOwn = computed(() => {
+	/** The records of the chosen wall's own covering: anywhere on the same wall face, as the renderer reads them. */
+	private readonly _ownRecords = computed<VroomWallFinish[]>(() => {
 		const project = this.project();
+		const rooms = this.rooms();
 		const wall = this.wall();
-		return !!project && !!wall && project.finWalls.some((w) => Math.hypot(w.x - wall.x, w.z - wall.z) < 0.15 && w.nx * wall.nx + w.nz * wall.nz > 0.9);
+		if (!project || !rooms || !wall || !project.finWalls.length) return [];
+		const runs = buildFinishSurfaces(project, rooms, { ceilings: false }).runs;
+		const runOf = (w: { x: number; z: number; nx: number; nz: number }) =>
+			findWallRun(runs, rooms, { x: w.x, z: w.z }, { x: w.nx, z: w.nz });
+		const chosen = runOf(wall);
+		return chosen < 0 ? [] : project.finWalls.filter((w) => runOf(w) === chosen);
 	});
+
+	/** True when the chosen wall has a covering of its own. */
+	readonly wallHasOwn = computed(() => this._ownRecords().length > 0);
 
 	/** The selection for the highlight in the renderer. */
 	readonly selection = computed<FinishSelection | null>(() => ({
@@ -235,7 +246,7 @@ export class VroomFinishEditor {
 			return false;
 		}
 		const wall = this.wall();
-		if (this.wallOnly && wall) return this._run(applyWallFinish(project, { ...wall, id }));
+		if (this.wallOnly && wall) return this._run(applyWallFinish(project, { ...wall, id }, this._ownRecords()));
 		return this._run(applyFinish(project, rooms, surface, id, [this.room()]));
 	}
 
@@ -251,7 +262,7 @@ export class VroomFinishEditor {
 		const rooms = this.rooms();
 		if (!project || !rooms) return false;
 		const wall = this.wall();
-		if (this.wallOnly && wall) return this._run(applyWallFinish(project, { ...wall, id: '' }));
+		if (this.wallOnly && wall) return this._run(applyWallFinish(project, { ...wall, id: '' }, this._ownRecords()));
 		const room = this.room();
 		if (room < 0) {
 			this.say('Спершу виберіть кімнату.', true);
@@ -265,7 +276,7 @@ export class VroomFinishEditor {
 		const project = this.project();
 		const wall = this.wall();
 		if (!project || !wall) return false;
-		return this._run(resetWallFinish(project, wall));
+		return this._run(resetWallFinish(project, this._ownRecords()));
 	}
 
 	setTurn(turn: 1 | 2): boolean {

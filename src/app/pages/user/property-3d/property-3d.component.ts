@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -26,6 +26,7 @@ import { VroomFinishPanelComponent } from '../../../features/vroom/vroom-finish-
 import { VroomInfraEditor } from '../../../features/vroom/vroom-infra-editor';
 import { VroomInfraOverlayComponent } from '../../../features/vroom/vroom-infra-overlay/vroom-infra-overlay.component';
 import { VroomInfraPanelComponent } from '../../../features/vroom/vroom-infra-panel/vroom-infra-panel.component';
+import { VroomHistory } from '../../../features/vroom/vroom-walls';
 import { VroomWallsEditor } from '../../../features/vroom/vroom-walls-editor';
 import { VroomWallsPanelComponent } from '../../../features/vroom/vroom-walls-panel/vroom-walls-panel.component';
 import {
@@ -96,6 +97,8 @@ export class Property3dComponent implements UnsavedChanges {
 	readonly busy = signal(false);
 	readonly settings = signal<PropertyShare | null>(null);
 	readonly projects = signal<VroomProjectEntry[]>([]);
+	/** how many linked projects could not be loaded */
+	readonly failed = signal(0);
 	readonly admin = signal(false);
 	readonly signedIn = computed(() => !!this._users.user()?._id);
 
@@ -142,30 +145,38 @@ export class Property3dComponent implements UnsavedChanges {
 	readonly view = signal<VroomView>('3d');
 	/** the viewer's renderer, for the plan editor */
 	readonly renderer = signal<VroomRenderer | null>(null);
+	/** one undo history for all tabs: undoing a wall must not take back furniture placed after it */
+	private readonly _history = new VroomHistory();
 	/** the walls editor works on the draft and marks it dirty */
 	readonly walls = new VroomWallsEditor(
 		() => this.draft(),
 		(project) => this.change(project),
+		this._history,
 	);
 	/** the networks editor (tab Інфраструктура) works on the draft too */
 	readonly infra = new VroomInfraEditor(
 		() => this.draft(),
 		(project) => this.change(project),
+		this._history,
 	);
-	/** the furniture editor works on the draft too, with its own undo history */
+	/** the furniture editor works on the draft too */
 	readonly furniture = new VroomFurnitureEditor(
 		() => this.draft(),
 		(project) => this.change(project),
+		this._history,
 	);
-	/** the finishes editor works on the draft too, with its own undo history */
+	/** the finishes editor works on the draft too */
 	readonly finish = new VroomFinishEditor(
 		() => this.draft(),
 		(project) => this.change(project),
+		this._history,
 	);
 	private _draftOf: string | null = null;
 	/** the stored revision the working copy is based on */
 	private _baseRevision = 0;
 	private _loadToken = 0;
+	private _loadedFor = '';
+	private _destroyed = false;
 
 	readonly modes: { mode: VroomEditMode | null; label: string; icon: string }[] = [
 		{ mode: null, label: 'Перегляд', icon: 'pi pi-eye' },
@@ -183,6 +194,8 @@ export class Property3dComponent implements UnsavedChanges {
 	linkProjectId = '';
 
 	constructor() {
+		inject(DestroyRef).onDestroy(() => (this._destroyed = true));
+
 		// (re)load when the property or the signed-in user changes
 		effect(() => {
 			const propertyId = this.propertyId();
@@ -228,6 +241,8 @@ export class Property3dComponent implements UnsavedChanges {
 			untracked(() => {
 				this.view.set(mode === 'walls' ? 'plan' : '3d');
 				if (mode) this.walk.set(false);
+				// a rule warning left open belongs to its tab: the change stays
+				this.infra.keep();
 			});
 		});
 	}
@@ -237,23 +252,39 @@ export class Property3dComponent implements UnsavedChanges {
 		const token = ++this._loadToken;
 		this.state.set('loading');
 		this.message.set('');
+		this.failed.set(0);
+		if (this._loadedFor !== propertyId) {
+			this._loadedFor = propertyId;
+			this.settings.set(null);
+			this.projects.set([]);
+		}
 
 		const result = await this._shares.share(propertyId);
 		const admin = await this._shares.isAdmin().catch(() => false);
 		if (token !== this._loadToken) return;
 		this.admin.set(admin);
 		if (!result.ok) {
-			this.settings.set(null);
-			this.projects.set([]);
+			// a network error keeps the working copy for the next try
+			if (result.reason !== 'error') {
+				this.settings.set(null);
+				this.projects.set([]);
+			}
 			this.state.set(result.reason === 'missing' ? 'no-3d' : result.reason === 'forbidden' ? 'forbidden' : 'error');
 			if (result.reason === 'error') this.message.set(result.message ?? '');
 			return;
 		}
 
-		const projects = await this._projects.projectsOf(result.value);
+		const { entries, failed } = await this._projects.projectsOf(result.value);
 		if (token !== this._loadToken) return;
+		// a project that was open already and failed to reload stays as it was
+		const kept = this.projects().filter((entry) => failed.includes(entry.id));
 		this.settings.set(result.value);
-		this.projects.set(projects);
+		this.projects.set([...entries, ...kept].sort((a, b) => a.doc.createdAt - b.doc.createdAt));
+		this.failed.set(failed.length);
+		if (failed.length && !this.projects().length) {
+			this.state.set('error');
+			return;
+		}
 		this.state.set('ready');
 	}
 
@@ -308,7 +339,9 @@ export class Property3dComponent implements UnsavedChanges {
 	}
 
 	/** Opens a project. With unsaved changes the route guard asks first. */
-	select(projectId: string): Promise<boolean> {
+	async select(projectId: string): Promise<boolean> {
+		// the page was left while a request was on its way: do not pull the user back
+		if (this._destroyed) return false;
 		return this._router.navigate([], { relativeTo: this._route, queryParams: { project: projectId }, queryParamsHandling: 'merge' });
 	}
 

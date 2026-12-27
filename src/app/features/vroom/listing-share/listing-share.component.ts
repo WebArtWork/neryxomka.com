@@ -49,6 +49,8 @@ export class ListingShareComponent {
 	}
 
 	private async _update(patch: Partial<Pick<PropertyShare, 'visibility' | 'viewers'>>): Promise<boolean> {
+		// every change sends the whole viewer list: never start one from a stale list
+		if (this.busy()) return false;
 		this.busy.set(true);
 		this.message.set('');
 		try {

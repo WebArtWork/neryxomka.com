@@ -6,12 +6,13 @@ import { ButtonModule } from '@wawjs/ngx-prime/button';
 import { CardModule } from '@wawjs/ngx-prime/card';
 import { TranslateDirective } from '@wawjs/ngx-translate';
 import { PropertyViewComponent } from '../../../features/property/property-view/property-view.component';
+import { PropertyStatusComponent } from '../../../features/property/property-status/property-status.component';
 import { Property } from '../../../features/property/property.interface';
 import { propertyById } from '../../../features/property/property.data';
 import { PropertyRelations, relationsForProperty } from '../../../features/property/property-relations';
 
 @Component({
-	imports: [PropertyViewComponent, ButtonModule, CardModule, RouterLink, TranslateDirective],
+	imports: [PropertyViewComponent, PropertyStatusComponent, ButtonModule, CardModule, RouterLink, TranslateDirective],
 	templateUrl: './property.component.html',
 	styleUrl: './property.component.scss',
 })

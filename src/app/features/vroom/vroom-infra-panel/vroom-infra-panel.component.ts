@@ -1,5 +1,6 @@
 import { Component, computed, effect, input, untracked } from '@angular/core';
 import { ButtonModule } from '@wawjs/ngx-prime/button';
+import { InputTextModule } from '@wawjs/ngx-prime/inputtext';
 import { SelectButtonModule } from '@wawjs/ngx-prime/selectbutton';
 import { TranslateDirective } from '@wawjs/ngx-translate';
 import { FormsModule } from '@angular/forms';
@@ -21,7 +22,7 @@ import { roomLabel, roomOfItem } from '../vroom-infra-plan';
  */
 @Component({
 	selector: 'app-vroom-infra-panel',
-	imports: [FormsModule, ButtonModule, SelectButtonModule, TranslateDirective],
+	imports: [FormsModule, ButtonModule, InputTextModule, SelectButtonModule, TranslateDirective],
 	templateUrl: './vroom-infra-panel.component.html',
 	styleUrl: './vroom-infra-panel.component.scss',
 })

@@ -62,7 +62,6 @@ export class VroomFurnitureEditor {
 	/** bumps when a model's size became known (collision and frames depend on it) */
 	readonly boxVersion = signal(0);
 
-	private readonly _history = new VroomHistory();
 	private readonly _boxes = new Map<string, PieceBox>();
 	private readonly _pending = new Map<string, Promise<PieceBox | null>>();
 	private _renderer: VroomRenderer | null = null;
@@ -76,6 +75,8 @@ export class VroomFurnitureEditor {
 	constructor(
 		readonly project: () => VroomProject | null,
 		private readonly _commit: (project: VroomProject) => void,
+		/** shared by all editors of the page: a step holds the whole floor */
+		private readonly _history: VroomHistory,
 	) {}
 
 	get canUndo(): boolean {

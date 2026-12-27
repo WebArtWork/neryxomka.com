@@ -5,6 +5,7 @@ import { CardModule } from '@wawjs/ngx-prime/card';
 import { PropertyShortComponent } from '../../../features/property/property-short/property-short.component';
 import { LeafletMapComponent, LeafletMapMarker } from '../../../shared/leaflet-map/leaflet-map.component';
 import { Property } from '../../../features/property/property.interface';
+import { PropertyStatusComponent } from '../../../features/property/property-status/property-status.component';
 import { propertyById, propertyList } from '../../../features/property/property.data';
 import { TranslateDirective, TranslateService } from '@wawjs/ngx-translate';
 
@@ -21,7 +22,7 @@ type MapCategory = 'properties' | 'agencies' | 'developers';
  * needs no API key at all.
  */
 @Component({
-	imports: [ButtonModule, CardModule, PropertyShortComponent, LeafletMapComponent, TranslateDirective],
+	imports: [ButtonModule, CardModule, PropertyShortComponent, PropertyStatusComponent, LeafletMapComponent, TranslateDirective],
 	templateUrl: './map.component.html',
 	styleUrl: './map.component.scss',
 	changeDetection: ChangeDetectionStrategy.OnPush,

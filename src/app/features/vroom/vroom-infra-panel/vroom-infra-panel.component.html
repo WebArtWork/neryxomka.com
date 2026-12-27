@@ -80,7 +80,7 @@
 			<h3>{{ label(sel.kind) }} · {{ ed.selectedRoom() }}</h3>
 			<div class="infra__row">
 				<button type="button" pButton outlined size="small" (click)="ed.adjustHeight(-0.1)"><span translate>Нижче</span></button>
-				<input type="number" class="infra__number" step="0.05" min="0" max="3" [value]="sel.h" (change)="typedHeight($event)" />
+				<input type="number" pInputText class="infra__number" step="0.05" min="0" max="3" [value]="sel.h" (change)="typedHeight($event)" />
 				<span>м</span>
 				<button type="button" pButton outlined size="small" (click)="ed.adjustHeight(0.1)"><span translate>Вище</span></button>
 			</div>
@@ -101,7 +101,7 @@
 			@if (sel.kind === 'radiator') {
 				<div class="infra__row">
 					<span class="infra__hint" translate>Ширина:</span>
-					<input type="number" class="infra__number" step="0.1" min="0.4" max="2.4" [value]="sel.w || 1" (change)="typedWidth($event)" />
+					<input type="number" pInputText class="infra__number" step="0.1" min="0.4" max="2.4" [value]="sel.w || 1" (change)="typedWidth($event)" />
 					<span>м</span>
 				</div>
 			}

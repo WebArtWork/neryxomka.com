@@ -429,9 +429,8 @@ export function syncInfra(project: VroomProject): VroomProject | null {
 		return next;
 	}
 	if (!planHasDoorAndWindow(project)) {
-		if (project.infra.length === 0 && !first) return next;
-		next.infra = [];
-		next.infraManual = false;
+		// too little to lay out again: keep what is there, clear of the doors
+		next.infra = repairInfra(plan, project.infra).items;
 		return next;
 	}
 	next.infraManual = false;

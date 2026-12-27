@@ -1,7 +1,7 @@
 /**
  * A 360° photo tour of a property: equirectangular panoramas (2:1) linked by arrows on the floor, like the
- * virtual tour of demchukdenys.com. Stored in the property's vroom_listings document (field `tour`), so it
- * is shared exactly like the 3D view: public, or private for the owner and the same list of viewers.
+ * virtual tour of demchukdenys.com. Stored in tours/{propertyId} of the Neryxomka Firebase, and
+ * shared exactly like the 3D view: public, or private for the owner and the same list of viewers.
  */
 
 /** An arrow in a panorama: it leads to scene `to` and lies at `yaw` degrees (0 = the panorama centre, clockwise). */

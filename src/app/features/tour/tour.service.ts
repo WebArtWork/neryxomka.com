@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { doc, getDoc, runTransaction } from 'firebase/firestore';
 import { NeryxomkaFirebaseService } from '../neryxomka/neryxomka-firebase.service';
 import { PropertyShare, PropertyShareService } from '../neryxomka/property-share.service';
 import { PropertyTour, emptyTour } from './tour.interface';
@@ -16,6 +16,13 @@ export interface TourResponse {
 export type TourLoad =
 	| { ok: true; value: TourResponse }
 	| { ok: false; reason: 'missing' | 'forbidden' | 'error'; message?: string };
+
+/** The tour was saved elsewhere (another tab or person) after it was opened here. */
+export class TourConflictError extends Error {
+	constructor(readonly updatedAt: number) {
+		super('Тур уже змінили в іншому місці.');
+	}
+}
 
 /**
  * The 360° photo tour of a property: tours/{propertyId} in the Neryxomka Firebase. The rules let through whoever
@@ -47,14 +54,24 @@ export class TourService {
 		}
 	}
 
-	async save(propertyId: string, tour: PropertyTour): Promise<PropertyTour> {
+	/**
+	 * Saves the tour. `openedAt` is the updatedAt of the version the working copy is based on (0 = none): when the
+	 * stored tour has another one, nothing is written and TourConflictError is thrown.
+	 */
+	async save(propertyId: string, tour: PropertyTour, openedAt: number): Promise<PropertyTour> {
 		await this._firebase.connect();
 		const saved: PropertyTour = {
 			scenes: JSON.parse(JSON.stringify(tour.scenes)),
 			startId: tour.startId,
-			updatedAt: Date.now(),
+			updatedAt: Math.max(Date.now(), openedAt + 1),
 		};
-		await setDoc(doc(this._firebase.db, TOURS, propertyId), { ...saved, updatedBy: this._firebase.userId ?? '' });
+		const ref = doc(this._firebase.db, TOURS, propertyId);
+		await runTransaction(this._firebase.db, async (transaction) => {
+			const snap = await transaction.get(ref);
+			const stored = snap.exists() ? ((snap.data() as PropertyTour).updatedAt ?? 0) : 0;
+			if (stored !== openedAt) throw new TourConflictError(stored);
+			transaction.set(ref, { ...saved, updatedBy: this._firebase.userId ?? '' });
+		});
 		return saved;
 	}
 }

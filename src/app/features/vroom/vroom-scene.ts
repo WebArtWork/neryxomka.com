@@ -185,7 +185,11 @@ function floorObjects(
 
 	project.walls.forEach((wall, index) => {
 		const a = points[index];
-		const length = distance(a, points[index + 1]);
+		const b = points[index + 1];
+		const length = distance(a, b);
+		// closing the contour may pull the last corner to the start: that wall runs to where it really ends
+		const pulled = project.closed && index === project.walls.length - 1 && length > 0.001;
+		const heading = pulled ? Math.atan2(b.z - a.z, b.x - a.x) : headings[index] * deg;
 		const id = `${prefix}wall-${index}`;
 		const props: ExteriorProps = { part: 'exterior', index, width: wall.width, height: wall.height, angle: wall.angle };
 		objects.push({
@@ -193,7 +197,7 @@ function floorObjects(
 			name: `Wall ${index + 1}`,
 			type: 'WALL_FACE',
 			parentId: rootId,
-			transform: { position: at(a.x, 0, a.z), rotation: yaw(headings[index] * deg) },
+			transform: { position: at(a.x, 0, a.z), rotation: yaw(heading) },
 			boundary: rect(Math.max(length, 0.01), wall.height),
 			metadata: { tags: ['vroom:wall', 'exterior'], properties: { vroom: { ...props, ...lv } } },
 		});

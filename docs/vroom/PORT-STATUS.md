@@ -44,6 +44,12 @@ and `/property/:id/3d/:editMode` with `walls`, `furniture`, `infra` or `finish`.
 - The hand-drawn cable routes of the 3A ready layout (the generated routes are used).
 - Floor-level things VRoom may add later: stairs, a roof, a different wall height per floor in one shot.
 
+## Known limits
+
+- **Tour photos have public links.** Privacy covers the tour document. The panoramas are on the public CDN, so
+  whoever has a photo's direct link can open it after the tour is made private or a viewer is removed. Closing
+  this needs signed or proxied file links in the API.
+
 ## Before it works live
 
 - **CORS for models and photos.** The GLB files of the catalog come from `cdn-it.webart.work`. The browser

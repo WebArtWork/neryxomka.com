@@ -14,7 +14,7 @@ import {
 	newInfraItem,
 } from './vroom-infra';
 import { analyzePlan, InfraPlan, planMatches3A, planSignature, roomLabel, roomOfItem } from './vroom-infra-plan';
-import { cloneProject } from './vroom-walls';
+import { VroomHistory, cloneProject } from './vroom-walls';
 
 /** A piece that broke a rule right after a change: the card waits for "keep" or "go back". */
 export interface InfraPending {
@@ -22,52 +22,6 @@ export interface InfraPending {
 	net: number;
 	text: string;
 	hint: string;
-}
-
-const HISTORY_LIMIT = 100;
-
-/** Undo and redo of whole projects, like VroomHistory, plus taking the last step back out (a reverted change). */
-class InfraHistory {
-	private _undo: string[] = [];
-	private _redo: string[] = [];
-
-	get canUndo(): boolean {
-		return this._undo.length > 0;
-	}
-
-	get canRedo(): boolean {
-		return this._redo.length > 0;
-	}
-
-	push(project: VroomProject): void {
-		this._undo.push(JSON.stringify(project));
-		if (this._undo.length > HISTORY_LIMIT) this._undo.shift();
-		this._redo = [];
-	}
-
-	/** The change that was pushed last is taken back, so it is not a step of the history either. */
-	drop(): void {
-		this._undo.pop();
-	}
-
-	undo(current: VroomProject): VroomProject | null {
-		const prev = this._undo.pop();
-		if (!prev) return null;
-		this._redo.push(JSON.stringify(current));
-		return JSON.parse(prev) as VroomProject;
-	}
-
-	redo(current: VroomProject): VroomProject | null {
-		const next = this._redo.pop();
-		if (!next) return null;
-		this._undo.push(JSON.stringify(current));
-		return JSON.parse(next) as VroomProject;
-	}
-
-	clear(): void {
-		this._undo = [];
-		this._redo = [];
-	}
 }
 
 /**
@@ -137,13 +91,14 @@ export class VroomInfraEditor {
 		return !!project && planMatches3A(project);
 	});
 
-	private readonly _history = new InfraHistory();
 	private _drag: { id: number; before: VroomProject; work: VroomProject | null; changed: boolean } | null = null;
 	private _backup: VroomProject | null = null;
 
 	constructor(
 		readonly project: () => VroomProject | null,
 		private readonly _commit: (project: VroomProject) => void,
+		/** shared by all editors of the page: a step holds the whole floor */
+		private readonly _history: VroomHistory,
 	) {}
 
 	get canUndo(): boolean {
