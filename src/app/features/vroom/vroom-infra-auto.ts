@@ -10,7 +10,7 @@
  * next to the panel.
  */
 import { Vec2, Vec3, distance } from './vroom-geometry';
-import { VroomInfraItem, VroomProject } from './vroom.interface';
+import { VroomBuilding, VroomInfraItem, VroomProject } from './vroom.interface';
 import {
 	InfraPlan,
 	InfraSpot,
@@ -436,6 +436,15 @@ export function syncInfra(project: VroomProject): VroomProject | null {
 	next.infraManual = false;
 	next.infra = generateInfra(plan).items;
 	return next;
+}
+
+/**
+ * The building with the networks of every floor in step with its plan, or the same object when nothing changed.
+ * Floors that were never laid out are left alone.
+ */
+export function syncBuildingInfra(building: VroomBuilding): VroomBuilding {
+	const floors = building.floors.map((floor) => (floor.infraSig.length > 0 ? (syncInfra(floor) ?? floor) : floor));
+	return floors.some((floor, i) => floor !== building.floors[i]) ? { ...building, floors } : building;
 }
 
 /** "Lay out automatically": every network from the plan, replacing what was there. */

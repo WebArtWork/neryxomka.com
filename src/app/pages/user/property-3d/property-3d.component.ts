@@ -23,6 +23,7 @@ import { VroomFurniturePanelComponent } from '../../../features/vroom/vroom-furn
 import { VroomFinishEditor } from '../../../features/vroom/vroom-finish-editor';
 import { VroomFinishOverlayComponent } from '../../../features/vroom/vroom-finish-overlay/vroom-finish-overlay.component';
 import { VroomFinishPanelComponent } from '../../../features/vroom/vroom-finish-panel/vroom-finish-panel.component';
+import { syncBuildingInfra } from '../../../features/vroom/vroom-infra-auto';
 import { VroomInfraEditor } from '../../../features/vroom/vroom-infra-editor';
 import { VroomInfraOverlayComponent } from '../../../features/vroom/vroom-infra-overlay/vroom-infra-overlay.component';
 import { VroomInfraPanelComponent } from '../../../features/vroom/vroom-infra-panel/vroom-infra-panel.component';
@@ -474,9 +475,12 @@ export class Property3dComponent implements UnsavedChanges {
 
 	async save(): Promise<void> {
 		const entry = this.current();
-		const building = this.building();
-		if (!entry || !building) return;
+		const draft = this.building();
+		if (!entry || !draft) return;
 		await this._run(async () => {
+			// the plan may have changed without a visit to the networks tab, which keeps them in step
+			const building = syncBuildingInfra(draft);
+			if (building !== draft) this.building.set(building);
 			let revision: number;
 			try {
 				revision = await this._projects.saveProject(entry.id, building, this._baseRevision, entry.doc.scene.createdAt);
