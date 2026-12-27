@@ -22,7 +22,9 @@
 				<app-property-short [entity]="item" />
 			</div>
 			} @empty {
-			<p class="properties__empty" translate>За заданим запитом об’єктів не знайдено.</p>
+			<app-property-status class="properties__empty">
+				<p translate>За заданим запитом об’єктів не знайдено.</p>
+			</app-property-status>
 			}
 		</div>
 	</div>

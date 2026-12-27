@@ -9,7 +9,7 @@ import { agencies } from '../../agency/agency.data';
 import { Developer } from '../../developer/developer.interface';
 import { developers } from '../../developer/developer.data';
 import { Property } from '../../property/property.interface';
-import { properties } from '../../property/property.data';
+import { propertyById } from '../../property/property.data';
 import { Listing } from '../../listing/listing.interface';
 import { listings } from '../../listing/listing.data';
 import { AgentIconComponent } from '../../agent/agent-icon/agent-icon.component';
@@ -21,7 +21,6 @@ import { ListingShortComponent } from '../../listing/listing-short/listing-short
 const _agentById = new Map<string, Agent>(agents.map((a) => [a._id, a]));
 const _agencyById = new Map<string, Agency>(agencies.map((a) => [a._id, a]));
 const _developerById = new Map<string, Developer>(developers.map((d) => [d._id, d]));
-const _propertyById = new Map<string, Property>(properties.map((p) => [p._id, p]));
 const _listingById = new Map<string, Listing>(listings.map((l) => [l._id, l]));
 
 @Component({
@@ -56,7 +55,7 @@ export class UserViewComponent {
 	);
 
 	readonly ownedProperties = computed<Property[]>(() =>
-		this.entity.ownedPropertyIds.map((id) => _propertyById.get(id)).filter((p): p is Property => !!p),
+		this.entity.ownedPropertyIds.map((id) => propertyById(id)).filter((p): p is Property => !!p),
 	);
 
 	readonly relatedListings = computed<Listing[]>(() =>

@@ -1,0 +1,165 @@
+:host {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	overflow: hidden;
+}
+
+.plan {
+	width: 100%;
+	height: 100%;
+	display: block;
+	font-family: inherit;
+}
+
+line {
+	stroke-linecap: round;
+}
+
+.halo {
+	stroke: rgba(255, 255, 255, 0.92);
+}
+
+.outer {
+	stroke: #1a2150;
+
+	&.selected {
+		stroke: #9466f5;
+	}
+}
+
+.inner {
+	stroke: #384273;
+
+	&.selected {
+		stroke: #9466f5;
+	}
+}
+
+.opening {
+	stroke: #ff9e38;
+	stroke-linecap: butt;
+
+	&.window {
+		stroke: #59d9ff;
+	}
+
+	&.selected {
+		stroke: #c7adff;
+	}
+}
+
+.swing {
+	fill: none;
+	stroke: #ff9e38;
+	stroke-width: 1.6;
+	stroke-opacity: 0.85;
+
+	&.selected {
+		stroke: #c7adff;
+	}
+}
+
+.ghost {
+	stroke: rgba(255, 255, 255, 0.8);
+	stroke-linecap: butt;
+
+	&.bad {
+		stroke: rgba(255, 90, 90, 0.85);
+	}
+}
+
+.ghost-swing {
+	stroke: rgba(255, 255, 255, 0.9);
+}
+
+.drawing {
+	stroke: rgba(255, 255, 255, 0.9);
+	stroke-dasharray: 8 5;
+}
+
+.size {
+	rect {
+		fill: rgba(13, 18, 33, 0.86);
+	}
+
+	text {
+		fill: #fff;
+		font-size: 13px;
+		font-weight: 700;
+	}
+
+	&.small text {
+		font-size: 12px;
+		fill: #d9deff;
+	}
+
+	&.selected text {
+		fill: #c7adff;
+	}
+}
+
+.room {
+	rect {
+		fill: rgba(15, 18, 40, 0.75);
+		stroke: rgba(255, 255, 255, 0.25);
+	}
+
+	text {
+		fill: #fff;
+		font-size: 12px;
+	}
+
+	&.editable rect {
+		stroke: rgba(255, 255, 255, 0.55);
+		stroke-dasharray: 3 2;
+	}
+
+	&.selected rect {
+		stroke: #9466f5;
+		stroke-width: 2;
+		stroke-dasharray: none;
+	}
+}
+
+.corner {
+	fill: #fff;
+	stroke: #9466f5;
+	stroke-width: 3;
+}
+
+.end {
+	fill: #73b3ff;
+	stroke: #fff;
+	stroke-width: 1.5;
+}
+
+.snap {
+	fill: rgba(255, 255, 255, 0.35);
+	stroke: #fff;
+	stroke-width: 1.5;
+
+	&.hit {
+		fill: rgba(115, 179, 255, 0.45);
+		stroke: #73b3ff;
+	}
+}
+
+.ruler {
+	stroke: #ee6a2e;
+	stroke-width: 3;
+	stroke-linecap: round;
+	fill: none;
+}
+
+.ruler-box {
+	rect {
+		fill: #ee6a2e;
+	}
+
+	text {
+		fill: #fff;
+		font-size: 12px;
+		font-weight: 700;
+	}
+}

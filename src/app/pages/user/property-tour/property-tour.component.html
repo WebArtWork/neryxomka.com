@@ -1,0 +1,246 @@
+<section class="ptour">
+	<header class="ptour__header">
+		<a pButton text [routerLink]="['/property', propertyId()]">
+			<i class="pi pi-arrow-left"></i>
+			<span translate>До об'єкта</span>
+		</a>
+		<h1 class="ptour__title">
+			<span translate>{{ edit() ? 'Редактор 360° туру' : '360° тур' }}</span>
+			<small>{{ title() }}</small>
+		</h1>
+		<span class="ptour__spacer"></span>
+		@if (state() === 'ready') {
+			<a pButton outlined [routerLink]="['/property', propertyId(), '3d']">
+				<i class="pi pi-box"></i>
+				<span translate>3D-план</span>
+			</a>
+			@if (edit()) {
+				<a pButton outlined [routerLink]="['/property', propertyId(), 'tour']">
+					<i class="pi pi-eye"></i>
+					<span translate>Перегляд</span>
+				</a>
+				<button type="button" pButton outlined [disabled]="!dirty() || busy() || uploading()" (click)="discard()">
+					<i class="pi pi-undo"></i>
+					<span translate>Скасувати зміни</span>
+				</button>
+				<button type="button" pButton [disabled]="!dirty() || busy() || uploading()" (click)="save()">
+					<i class="pi pi-save"></i>
+					<span translate>Зберегти</span>
+				</button>
+			} @else if (canEdit()) {
+				<a pButton [routerLink]="['/property', propertyId(), 'tour', 'edit']">
+					<i class="pi pi-pencil"></i>
+					<span translate>Редагувати тур</span>
+				</a>
+			}
+		}
+	</header>
+
+	@switch (state()) {
+		@case ('loading') {
+			<p class="ptour__note" translate>Завантаження туру...</p>
+		}
+		@case ('forbidden') {
+			<div class="ptour__empty">
+				<i class="pi pi-lock"></i>
+				<p translate>Тур цього об'єкта приватний. Його бачать лише власник і люди, яким він надав доступ.</p>
+				@if (!signedIn()) {
+					<a pButton routerLink="/sign"><span translate>Увійти</span></a>
+				}
+			</div>
+		}
+		@case ('error') {
+			<div class="ptour__empty">
+				<i class="pi pi-exclamation-triangle"></i>
+				<p translate>Не вдалося завантажити тур.</p>
+				@if (message()) {
+					<p class="ptour__error">{{ message() }}</p>
+				}
+				<button type="button" pButton (click)="load(propertyId())"><span translate>Спробувати ще раз</span></button>
+			</div>
+		}
+		@case ('missing') {
+			<div class="ptour__empty">
+				<i class="pi pi-images"></i>
+				<p translate>У цього об'єкта ще немає 360° туру.</p>
+				@if (signedIn()) {
+					<button type="button" pButton [disabled]="busy()" (click)="start()">
+						<span translate>Створити тур</span>
+					</button>
+				} @else {
+					<a pButton routerLink="/sign"><span translate>Увійти, щоб створити</span></a>
+				}
+				@if (message()) {
+					<p class="ptour__error">{{ message() }}</p>
+				}
+			</div>
+		}
+		@case ('ready') {
+			@if (!edit() && !scenes().length) {
+				<div class="ptour__empty">
+					<i class="pi pi-images"></i>
+					<p translate>У цього об'єкта ще немає 360° туру.</p>
+					@if (canEdit()) {
+						<a pButton [routerLink]="['/property', propertyId(), 'tour', 'edit']">
+							<span translate>Додати панорами</span>
+						</a>
+					}
+				</div>
+			} @else {
+				@if (conflict() !== null) {
+					<div class="ptour__conflict" role="alert">
+						<p translate>Цей тур уже змінили в іншому місці. Оберіть, яку версію залишити.</p>
+						<button type="button" pButton outlined size="small" [disabled]="busy()" (click)="takeTheirs()">
+							<span translate>Відкрити нову версію</span>
+						</button>
+						<button type="button" pButton severity="danger" size="small" [disabled]="busy()" (click)="keepMine()">
+							<span translate>Замінити моєю</span>
+						</button>
+					</div>
+				}
+				<div class="ptour__body" [class.ptour__body--edit]="edit()">
+					<app-tour-viewer [scenes]="scenes()" [(active)]="activeId" [editing]="edit()" />
+
+					@if (edit()) {
+						<aside class="ptour__side">
+							<section class="ptour__panel">
+								<h2 translate>Панорами</h2>
+								<p class="ptour__note" translate>
+									Сферичні фото 2:1 (еквіректангулярні) з 360° камери або телефона. Великі фото стискаються перед завантаженням.
+								</p>
+								<p class="ptour__note" translate>
+									Приватність закриває сам тур, але не файли фото: хто має пряме посилання на фото, зможе його відкрити.
+								</p>
+								<input #files type="file" accept="image/*" multiple hidden (change)="addPhotos(files)" />
+								<button type="button" pButton [disabled]="uploading()" (click)="files.click()">
+									<i class="pi pi-upload"></i>
+									<span translate>Додати фото</span>
+								</button>
+
+								@if (uploads().length) {
+									<ul class="ptour__uploads">
+										@for (item of uploads(); track item.id) {
+											<li [class]="'ptour__upload--' + item.state">
+												<i
+													class="pi"
+													[class.pi-spin]="item.state === 'working'"
+													[class.pi-spinner]="item.state === 'working'"
+													[class.pi-check]="item.state === 'done'"
+													[class.pi-times]="item.state === 'error'"
+												></i>
+												<span>{{ item.name }}</span>
+												@if (item.note) {
+													<small>{{ item.note }}</small>
+												}
+											</li>
+										}
+									</ul>
+									@if (!uploading()) {
+										<button type="button" pButton text size="small" (click)="clearUploads()">
+											<span translate>Сховати список</span>
+										</button>
+									}
+								}
+
+								<ul class="ptour__scenes">
+									@for (scene of scenes(); track scene.id; let first = $first; let last = $last) {
+										<li [class.ptour__scene--on]="scene.id === activeId()">
+											<button type="button" class="ptour__scene-thumb" (click)="open(scene.id)">
+												<img [src]="scene.thumb || scene.src" [alt]="scene.title" loading="lazy" />
+											</button>
+											<div class="ptour__scene-main">
+												<input
+													pInputText
+													[ngModel]="scene.title"
+													(change)="rename(scene, $any($event.target).value)"
+													(focus)="open(scene.id)"
+												/>
+												<div class="ptour__scene-tools">
+													<button
+														type="button"
+														pButton
+														text
+														size="small"
+														[icon]="draft().startId === scene.id ? 'pi pi-star-fill' : 'pi pi-star'"
+														title="Початкова панорама"
+														(click)="setStart(scene)"
+													></button>
+													<button type="button" pButton text size="small" icon="pi pi-arrow-up" title="Вище" [disabled]="first" (click)="move(scene, -1)"></button>
+													<button type="button" pButton text size="small" icon="pi pi-arrow-down" title="Нижче" [disabled]="last" (click)="move(scene, 1)"></button>
+													<button type="button" pButton text size="small" severity="danger" icon="pi pi-trash" title="Видалити" (click)="remove(scene)"></button>
+												</div>
+											</div>
+										</li>
+									}
+								</ul>
+							</section>
+
+							@if (active(); as scene) {
+								<section class="ptour__panel">
+									<h2 translate>Стрілки переходу</h2>
+									<p class="ptour__note" translate>
+										Наведіть хрестик у центрі на прохід, оберіть кімнату й натисніть «Додати». Стрілка ляже на підлогу в цьому напрямку.
+									</p>
+									@if (targets().length) {
+										<div class="ptour__row">
+											<p-select
+												[options]="targets()"
+												optionLabel="label"
+												optionValue="value"
+												placeholder="Куди веде"
+												[(ngModel)]="linkTarget"
+												appendTo="body"
+											/>
+											<button type="button" pButton [disabled]="!linkTarget || !aimed()" (click)="addLink()">
+												<span translate>Додати</span>
+											</button>
+										</div>
+									} @else {
+										<p class="ptour__note" translate>Додайте ще одну панораму, щоб з'єднати їх стрілками.</p>
+									}
+									<ul class="ptour__links">
+										@for (link of scene.links; track link.to) {
+											<li>
+												<button type="button" pButton text size="small" class="ptour__link-name" (click)="showLink(link.yaw)">
+													<i class="pi pi-arrow-right"></i>
+													<span>{{ titleOf(link.to) }}</span>
+												</button>
+												<span class="ptour__yaw">{{ link.yaw }}°</span>
+												<button type="button" pButton text size="small" severity="danger" icon="pi pi-times" (click)="removeLink(link.to)"></button>
+											</li>
+										}
+									</ul>
+								</section>
+							}
+
+							@if (oneWay().length) {
+								<section class="ptour__panel ptour__panel--warn">
+									<h2 translate>Немає зворотної стрілки</h2>
+									<p class="ptour__note" translate>Без неї після переходу незрозуміло, куди дивитися. Додайте стрілку назад:</p>
+									<ul class="ptour__links">
+										@for (pair of oneWay(); track pair.from.id + pair.to.id) {
+											<li>
+												<button type="button" pButton text size="small" class="ptour__link-name" (click)="open(pair.to.id)">
+													<span>{{ pair.to.title }} → {{ pair.from.title }}</span>
+												</button>
+											</li>
+										}
+									</ul>
+								</section>
+							}
+
+							@if (settings(); as s) {
+								<app-listing-share [settings]="s" [propertyId]="propertyId()" (changed)="settings.set($event)" />
+							}
+
+							@if (message()) {
+								<p class="ptour__error">{{ message() }}</p>
+							}
+						</aside>
+					}
+				</div>
+			}
+		}
+	}
+	<p-confirmdialog />
+</section>

@@ -1,0 +1,30 @@
+<svg class="marks" xmlns="http://www.w3.org/2000/svg">
+	@for (m of marks(); track m.id) {
+		@if (m.round) {
+			<circle class="mark" [class.mark--warned]="m.warned" [class.mark--selected]="m.selected" [attr.cx]="m.x" [attr.cy]="m.y" [attr.r]="m.selected ? 10 : 7" [attr.fill]="m.color" />
+		} @else {
+			<rect class="mark" [class.mark--warned]="m.warned" [class.mark--selected]="m.selected" [attr.x]="m.x - (m.selected ? 10 : 7)" [attr.y]="m.y - (m.selected ? 10 : 7)" [attr.width]="m.selected ? 20 : 14" [attr.height]="m.selected ? 20 : 14" rx="3" [attr.fill]="m.color" />
+		}
+		@if (m.text) {
+			<g class="tag" [attr.transform]="'translate(' + (m.x + 16) + ',' + (m.y - 14) + ')'">
+				<rect x="0" y="0" [attr.width]="m.text.length * 7.4 + 16" height="26" rx="6" />
+				<text x="8" y="13" dominant-baseline="central">{{ m.text }}</text>
+			</g>
+		}
+	}
+</svg>
+
+@if (editor().pending(); as w) {
+	<div class="backdrop">
+		<div class="card" role="alertdialog" [style.--net]="colors[w.net]">
+			<span class="card__badge"><i class="pi pi-exclamation-triangle"></i> {{ badges[w.net] }}</span>
+			<h3 class="card__title">{{ titles[w.net] }}</h3>
+			<p class="card__text">{{ w.text }}</p>
+			<p class="card__hint"><i class="pi pi-info-circle"></i> {{ w.hint }}</p>
+			<div class="card__buttons">
+				<button type="button" pButton (click)="editor().keep()"><span translate>ОК (ігнорувати)</span></button>
+				<button type="button" pButton outlined (click)="editor().revert()"><span translate>Повернути як було</span></button>
+			</div>
+		</div>
+	</div>
+}

@@ -1,0 +1,77 @@
+rules_version = '2';
+
+// Firestore rules of the Neryxomka Firebase project (neryxomka-app): neryxomka's own data.
+// Deploy: firebase deploy --only firestore:rules (firebase.json and .firebaserc are in this repo).
+//
+// Users sign in to the neryxomka API, which gives them a Firebase custom token: uid "web-<user id>",
+// claim wid = the neryxomka user id, claim webAdmin = true for admins. Guests are not signed in.
+// VRoom projects are not here: they live in the VRoom Firebase (docs/vroom/firestore.rules).
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // The neryxomka user id of the caller, or '' for guests.
+    function webId() {
+      return signedIn() ? request.auth.token.get('wid', '') : '';
+    }
+
+    function admin() {
+      return signedIn() && request.auth.token.get('webAdmin', false) == true;
+    }
+
+    function sharePath(id) {
+      return /databases/$(database)/documents/property_shares/$(id);
+    }
+
+    // A property's 3D plan and tour: public for everyone, private for its owner and its viewers.
+    function canSee(id) {
+      return admin() || (exists(sharePath(id)) && (
+        get(sharePath(id)).data.visibility == 'public' ||
+        (webId() != '' && (
+          get(sharePath(id)).data.ownerId == webId() ||
+          webId() in get(sharePath(id)).data.viewers
+        ))
+      ));
+    }
+
+    function owns(id) {
+      return admin() || (webId() != '' && exists(sharePath(id)) && get(sharePath(id)).data.ownerId == webId());
+    }
+
+    // properties/{propertyId}: the property catalogue, public. Written by admins (and the seed script).
+    match /properties/{propertyId} {
+      allow read: if true;
+      allow write: if admin();
+    }
+
+    // property_shares/{propertyId}: { ownerId, visibility, viewers, projectIds, primaryProjectId }.
+    // Written only by the API (Admin SDK), which also copies the access onto the linked VRoom projects.
+    // A missing document may be read (resource == null), so the site can tell "no settings yet" from
+    // "private"; it holds nothing then.
+    match /property_shares/{propertyId} {
+      allow get: if resource == null || canSee(propertyId);
+      allow list: if admin();
+      allow write: if false;
+    }
+
+    // tours/{propertyId}: the 360° photo tour, { scenes, startId, updatedAt, updatedBy }.
+    match /tours/{propertyId} {
+      allow get: if canSee(propertyId);
+      allow list: if admin();
+
+      allow create, update: if owns(propertyId)
+        && request.resource.data.keys().hasOnly(['scenes', 'startId', 'updatedAt', 'updatedBy'])
+        && request.resource.data.scenes is list
+        && request.resource.data.scenes.size() <= 100
+        && (request.resource.data.startId == null || request.resource.data.startId is string)
+        && request.resource.data.updatedAt is number
+        && request.resource.data.updatedBy == webId();
+
+      allow delete: if owns(propertyId);
+    }
+  }
+}

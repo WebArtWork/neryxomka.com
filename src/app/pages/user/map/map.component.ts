@@ -5,7 +5,8 @@ import { CardModule } from '@wawjs/ngx-prime/card';
 import { PropertyShortComponent } from '../../../features/property/property-short/property-short.component';
 import { LeafletMapComponent, LeafletMapMarker } from '../../../shared/leaflet-map/leaflet-map.component';
 import { Property } from '../../../features/property/property.interface';
-import { properties } from '../../../features/property/property.data';
+import { PropertyStatusComponent } from '../../../features/property/property-status/property-status.component';
+import { propertyById, propertyList } from '../../../features/property/property.data';
 import { TranslateDirective, TranslateService } from '@wawjs/ngx-translate';
 
 type MapCategory = 'properties' | 'agencies' | 'developers';
@@ -21,7 +22,7 @@ type MapCategory = 'properties' | 'agencies' | 'developers';
  * needs no API key at all.
  */
 @Component({
-	imports: [ButtonModule, CardModule, PropertyShortComponent, LeafletMapComponent, TranslateDirective],
+	imports: [ButtonModule, CardModule, PropertyShortComponent, PropertyStatusComponent, LeafletMapComponent, TranslateDirective],
 	templateUrl: './map.component.html',
 	styleUrl: './map.component.scss',
 	changeDetection: ChangeDetectionStrategy.OnPush,
@@ -41,7 +42,7 @@ export class MapComponent {
 	readonly selected = signal<Property | null>(null);
 	private readonly _focusCenter = signal<{ lat: number; lng: number } | null>(null);
 
-	readonly propertiesWithCoords = computed(() => properties.filter((item) => item.coordinates));
+	readonly propertiesWithCoords = computed(() => propertyList().filter((item) => item.coordinates));
 
 	private readonly _defaultCenter = computed<{ lat: number; lng: number }>(() => {
 		const withCoords = this.propertiesWithCoords();
@@ -75,7 +76,7 @@ export class MapComponent {
 	}
 
 	onMarkerSelected(marker: LeafletMapMarker): void {
-		const property = properties.find((item) => item._id === marker.id) ?? null;
+		const property = propertyById(marker.id) ?? null;
 		this.selected.set(property);
 	}
 

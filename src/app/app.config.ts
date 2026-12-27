@@ -1,7 +1,10 @@
 import {
 	ApplicationConfig,
+	inject,
+	provideAppInitializer,
 	provideZonelessChangeDetection,
 } from '@angular/core';
+import { PropertyStore } from './features/property/property.store';
 import {
 	PreloadAllModules,
 	provideRouter,
@@ -80,6 +83,8 @@ registerAceTheme('github', () =>
 export const appConfig: ApplicationConfig = {
 	providers: [
 		provideZonelessChangeDetection(),
+		// properties come from the Neryxomka Firebase; the app does not wait for them
+		provideAppInitializer(() => void inject(PropertyStore).load()),
 		ngxBosProvide({
 			appId: environment.appId,
 			url: environment.url,

@@ -1,0 +1,94 @@
+@let ed = editor();
+@let surface = ed.surface();
+
+<div class="fin">
+	<p-selectbutton
+		class="fin__surfaces"
+		[options]="surfaces"
+		optionLabel="label"
+		optionValue="value"
+		[allowEmpty]="false"
+		[ngModel]="surface"
+		(ngModelChange)="ed.setSurface($event)"
+	/>
+
+	<div class="fin__row">
+		<button type="button" pButton outlined size="small" icon="pi pi-undo" [disabled]="!ed.canUndo" (click)="ed.undo()" title="Скасувати"></button>
+		<button type="button" pButton outlined size="small" icon="pi pi-refresh" [disabled]="!ed.canRedo" (click)="ed.redo()" title="Повернути"></button>
+		<label class="fin__check">
+			<p-checkbox binary [ngModel]="ed.showCeiling()" (ngModelChange)="setShowCeiling($event)" />
+			<span translate>Показати стелю</span>
+		</label>
+	</div>
+
+	<p class="fin__note">{{ hint() }}</p>
+
+	<div class="fin__chips">
+		<button type="button" pButton size="small" [outlined]="!!ed.category()" (click)="ed.category.set('')"><span translate>Усе</span></button>
+		@for (category of categories(); track category) {
+			<button type="button" pButton size="small" [outlined]="ed.category() !== category" (click)="ed.category.set(category)">{{ category }}</button>
+		}
+	</div>
+
+	<p class="fin__status">
+		@if (picked(); as item) {
+			<span translate>Вибрано</span>: {{ item.title }} ({{ item.category.toLowerCase() }})
+		} @else {
+			<span translate>Оберіть покриття</span>: {{ items().length }}
+		}
+	</p>
+
+	<div class="fin__cards">
+		@for (item of items(); track item.id) {
+			<button type="button" class="fin__card" [class.fin__card--on]="item.id === ed.pick()" [class.fin__card--now]="item.id === ed.currentId()" (click)="ed.choose(item.id)">
+				<img [src]="preview(item)" [alt]="item.title" width="96" height="96" />
+				<span>{{ item.title }}</span>
+			</button>
+		}
+	</div>
+
+	@if (ed.room() >= 0) {
+		<p class="fin__note">
+			<span translate>Кімната</span>: <strong>{{ ed.roomLabel() }}</strong>
+			@if (current(); as now) {
+				· {{ now.title }}
+			} @else if (bareNow()) {
+				· <span translate>без покриття</span>
+			}
+		</p>
+	}
+
+	@if (surface === 'wall') {
+		<p-selectbutton
+			[options]="scopes"
+			optionLabel="label"
+			optionValue="value"
+			[allowEmpty]="false"
+			[ngModel]="ed.wallScope()"
+			(ngModelChange)="ed.wallScope.set($event)"
+		/>
+	} @else {
+		<p-selectbutton
+			[options]="turns"
+			optionLabel="label"
+			optionValue="value"
+			[allowEmpty]="false"
+			[ngModel]="ed.turn()"
+			(ngModelChange)="ed.setTurn($event)"
+		/>
+	}
+
+	<button type="button" pButton [disabled]="!ed.hasTarget || !picked()" (click)="ed.apply(false)">{{ applyLabel() }}</button>
+	<button type="button" pButton outlined [disabled]="!picked()" (click)="ed.apply(true)"><span translate>Застосувати для всієї квартири</span></button>
+	<div class="fin__row">
+		<button type="button" pButton outlined severity="danger" size="small" [disabled]="!ed.hasTarget" (click)="ed.clearSelected()">{{ clearLabel() }}</button>
+		@if (surface === 'wall' && ed.wallHasOwn()) {
+			<button type="button" pButton outlined size="small" (click)="ed.resetWall()"><span translate>Як у кімнаті</span></button>
+		}
+	</div>
+	<button type="button" pButton text severity="danger" size="small" (click)="ed.clearAll()"><span translate>Скинути все оздоблення поверху</span></button>
+
+	@if (ed.message()) {
+		<p class="fin__message" [class.fin__message--error]="ed.error()">{{ ed.message() }}</p>
+	}
+</div>

@@ -1,0 +1,101 @@
+<div #shell class="tour" [class.tour--full]="isFullscreen()">
+	<div class="tour__box">
+		<div
+			#view
+			class="tour__view"
+			tabindex="0"
+			role="application"
+			aria-label="Панорама 360°. Перетягуйте або використовуйте стрілки, щоб роззирнутися."
+			(pointerdown)="onPointerDown($event)"
+			(pointermove)="onPointerMove($event)"
+			(pointerup)="onPointerUp($event)"
+			(pointercancel)="onPointerUp($event)"
+			(pointerleave)="onPointerLeave()"
+			(keydown)="onKeydown($event)"
+		></div>
+
+		@if (current(); as scene) {
+			<div class="tour__badge" aria-live="polite">
+				<strong>{{ scene.title }}</strong>
+				<span>{{ index() + 1 }} / {{ scenes().length }}</span>
+			</div>
+		}
+
+		<div class="tour__tools">
+			@if (canFullscreen()) {
+				<button
+					type="button"
+					pButton
+					text
+					class="tour__round"
+					(click)="toggleFullscreen()"
+					[attr.aria-label]="isFullscreen() ? 'Вийти з повноекранного режиму' : 'На весь екран'"
+				>
+					<i class="pi" [class.pi-window-maximize]="!isFullscreen()" [class.pi-window-minimize]="isFullscreen()"></i>
+				</button>
+			}
+			<div class="tour__zoom">
+				<button type="button" pButton text (click)="zoom(-10)" aria-label="Наблизити"><i class="pi pi-plus"></i></button>
+				<button type="button" pButton text (click)="zoom(10)" aria-label="Віддалити"><i class="pi pi-minus"></i></button>
+			</div>
+		</div>
+
+		@if (scenes().length > 1) {
+			<button type="button" pButton text class="tour__round tour__prev" (click)="select(index() - 1)" aria-label="Попередня панорама">
+				<i class="pi pi-chevron-left"></i>
+			</button>
+			<button type="button" pButton text class="tour__round tour__next" (click)="select(index() + 1)" aria-label="Наступна панорама">
+				<i class="pi pi-chevron-right"></i>
+			</button>
+		}
+
+		@if (hovered(); as arrow) {
+			<div class="tour__tip" [style.left.px]="arrow.x" [style.top.px]="arrow.y - 12">{{ arrow.title }}</div>
+		}
+
+		@if (!scenes().length) {
+			<div class="tour__center tour__empty">
+				<i class="pi pi-images"></i>
+				<span translate="Панорам ще немає"></span>
+			</div>
+		} @else if (loading()) {
+			<div class="tour__center"><span class="tour__spinner"></span></div>
+		} @else if (loadError()) {
+			<div class="tour__center tour__error">
+				<p translate="Не вдалося завантажити панораму."></p>
+				<button type="button" pButton text class="tour__pill" (click)="retry()" translate="Спробувати ще раз"></button>
+			</div>
+		} @else if (editing()) {
+			<div class="tour__cross"><i class="pi pi-plus"></i></div>
+			<div class="tour__yaw">{{ yaw() }}°</div>
+		} @else if (!interacted()) {
+			<div class="tour__center tour__hint">
+				<i class="pi pi-arrows-h"></i>
+				<span translate="Перетягніть, щоб роззирнутися"></span>
+			</div>
+		}
+
+		@if (ctrlHint()) {
+			<div class="tour__veil" translate="Утримуйте Ctrl і прокручуйте, щоб наблизити"></div>
+		}
+	</div>
+
+	@if (scenes().length > 1) {
+		<div class="tour__strip">
+			@for (scene of scenes(); track scene.id; let i = $index) {
+				<button
+					type="button"
+					pButton
+					text
+					class="tour__thumb"
+					[class.tour__thumb--on]="i === index()"
+					[attr.aria-current]="i === index()"
+					(click)="select(i)"
+				>
+					<img [src]="scene.thumb || scene.src" [alt]="scene.title" loading="lazy" crossorigin="anonymous" />
+					<span>{{ scene.title }}</span>
+				</button>
+			}
+		</div>
+	}
+</div>

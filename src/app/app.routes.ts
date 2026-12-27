@@ -120,21 +120,6 @@ export const routes: Routes = [
 					),
 			},
 			{
-				path: 'feedback',
-				canActivate: [MetaGuard],
-				data: {
-					meta: {
-						title: 'Відгук',
-						description: 'Поділіться відгуком або повідомте про помилку в Neryxomka.',
-						index: false,
-					},
-				},
-				loadChildren: () =>
-					import('./pages/user/feedback/feedback.routes').then(
-						(m) => m.routes,
-					),
-			},
-			{
 				path: 'share',
 				canActivate: [MetaGuard],
 				data: {
@@ -268,6 +253,59 @@ export const routes: Routes = [
 					),
 			},
 			{
+				path: 'property/:id/3d',
+				canActivate: [MetaGuard],
+				data: {
+					meta: publicPageMeta('property-3d'),
+				},
+				loadChildren: () =>
+					import('./pages/user/property-3d/property-3d.routes').then(
+						(m) => m.routes,
+					),
+			},
+			{
+				path: 'property/:id/3d/:editMode',
+				canActivate: [MetaGuard],
+				data: {
+					meta: {
+						title: 'Редактор 3D-плану',
+						description: 'Редагування 3D-плану об’єкта нерухомості.',
+						index: false,
+					},
+				},
+				loadChildren: () =>
+					import('./pages/user/property-3d/property-3d.routes').then(
+						(m) => m.routes,
+					),
+			},
+			{
+				path: 'property/:id/tour',
+				canActivate: [MetaGuard],
+				data: {
+					meta: publicPageMeta('property-tour'),
+				},
+				loadChildren: () =>
+					import('./pages/user/property-tour/property-tour.routes').then(
+						(m) => m.routes,
+					),
+			},
+			{
+				path: 'property/:id/tour/edit',
+				canActivate: [MetaGuard],
+				data: {
+					edit: true,
+					meta: {
+						title: 'Редактор 360° туру',
+						description: 'Завантаження панорам і стрілок переходу 360° туру.',
+						index: false,
+					},
+				},
+				loadChildren: () =>
+					import('./pages/user/property-tour/property-tour.routes').then(
+						(m) => m.routes,
+					),
+			},
+			{
 				path: 'property/:id',
 				canActivate: [MetaGuard],
 				data: {
@@ -390,32 +428,6 @@ export const routes: Routes = [
 				},
 				loadChildren: () =>
 					import('@wawjs/ngx-bos').then((m) => m.clientsRoutes),
-			},
-			{
-				path: 'forms',
-				canActivate: [MetaGuard],
-				data: {
-					meta: {
-						title: 'Форми',
-						description: 'Адміністрування динамічних форм Neryxomka.',
-						index: false,
-					},
-				},
-				loadChildren: () =>
-					import('@wawjs/ngx-bos').then((m) => m.formsRoutes),
-			},
-			{
-				path: 'form/:formId',
-				canActivate: [MetaGuard],
-				data: {
-					meta: {
-						title: 'Форми',
-						description: 'Редагування динамічної форми Neryxomka.',
-						index: false,
-					},
-				},
-				loadChildren: () =>
-					import('@wawjs/ngx-bos').then((m) => m.formRoutes),
 			},
 		],
 	},

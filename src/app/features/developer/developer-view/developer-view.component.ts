@@ -5,7 +5,7 @@ import { Developer } from '../developer.interface';
 import { Complex } from '../../complex/complex.interface';
 import { complexes } from '../../complex/complex.data';
 import { Property } from '../../property/property.interface';
-import { properties } from '../../property/property.data';
+import { propertyById } from '../../property/property.data';
 import { Listing } from '../../listing/listing.interface';
 import { listings } from '../../listing/listing.data';
 import { ComplexShortComponent } from '../../complex/complex-short/complex-short.component';
@@ -13,7 +13,6 @@ import { PropertyShortComponent } from '../../property/property-short/property-s
 import { ListingShortComponent } from '../../listing/listing-short/listing-short.component';
 
 const _complexById = new Map<string, Complex>(complexes.map((c) => [c._id, c]));
-const _propertyById = new Map<string, Property>(properties.map((p) => [p._id, p]));
 const _listingById = new Map<string, Listing>(listings.map((l) => [l._id, l]));
 
 @Component({
@@ -33,7 +32,7 @@ export class DeveloperViewComponent {
 	);
 
 	readonly relatedProperties = computed<Property[]>(() =>
-		this.entity.propertyIds.map((id) => _propertyById.get(id)).filter((p): p is Property => !!p),
+		this.entity.propertyIds.map((id) => propertyById(id)).filter((p): p is Property => !!p),
 	);
 
 	readonly relatedListings = computed<Listing[]>(() =>

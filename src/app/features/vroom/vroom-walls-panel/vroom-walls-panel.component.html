@@ -1,0 +1,159 @@
+@let ed = editor();
+@let p = project();
+@let sel = selection();
+
+<div class="walls">
+	<p-selectbutton
+		class="walls__stages"
+		[options]="stages"
+		optionLabel="label"
+		optionValue="value"
+		[allowEmpty]="false"
+		[ngModel]="stage()"
+		(ngModelChange)="ed.setStage($event)"
+	/>
+
+	<div class="walls__row">
+		<button type="button" pButton outlined size="small" icon="pi pi-undo" [disabled]="!ed.canUndo" (click)="ed.undo()" title="Скасувати (Ctrl+Z)"></button>
+		<button type="button" pButton outlined size="small" icon="pi pi-refresh" [disabled]="!ed.canRedo" (click)="ed.redo()" title="Повернути (Ctrl+Y)"></button>
+		<span class="walls__hint" translate>Тягни план мишкою, колесо: масштаб.</span>
+	</div>
+
+	@if (p) {
+		@switch (stage()) {
+			@case ('outer') {
+				@if (sel?.type === 'wall' && p.walls[sel.index]) {
+					<h3>
+						<span translate>Зовнішня стіна</span> №{{ sel.index + 1 }} / {{ p.walls.length }}
+					</h3>
+					<div class="walls__grid">
+						<label><span translate>Ширина, м</span><input type="number" pInputText step="0.05" [(ngModel)]="wall.width" /></label>
+						<label><span translate>Висота, м</span><input type="number" pInputText step="0.05" [(ngModel)]="wall.height" /></label>
+						<label><span translate>Кут у кінці, °</span><input type="number" pInputText step="1" [(ngModel)]="wall.angle" /></label>
+					</div>
+					<div class="walls__row">
+						<button type="button" pButton (click)="applyWall(sel.index)"><span translate>Застосувати</span></button>
+						<button type="button" pButton outlined severity="danger" (click)="deleteWall(sel.index)"><span translate>Видалити</span></button>
+					</div>
+				} @else {
+					<p class="walls__note" translate>Тягни кути на плані або клацни стіну, щоб змінити її розміри.</p>
+					@if (!p.closed) {
+						<h3 translate>Наступна стіна</h3>
+						<div class="walls__grid">
+							<label><span translate>Ширина, м</span><input type="number" pInputText step="0.05" [(ngModel)]="add.width" /></label>
+							<label><span translate>Висота, м</span><input type="number" pInputText step="0.05" [(ngModel)]="add.height" /></label>
+							<label><span translate>Кут у кінці, °</span><input type="number" pInputText step="1" [(ngModel)]="add.angle" /></label>
+						</div>
+						<p class="walls__note" translate>90 = прямий кут, 270 = внутрішній кут назовні.</p>
+						<div class="walls__row">
+							<button type="button" pButton icon="pi pi-plus" (click)="addWall()"><span translate>Додати стіну</span></button>
+							<button type="button" pButton outlined [disabled]="!p.walls.length" (click)="removeLast()"><span translate>Прибрати останню</span></button>
+						</div>
+						@if (gap() !== null) {
+							<p class="walls__note"><span translate>До початку контуру</span>: {{ gap()!.toFixed(2) }} м</p>
+						}
+					}
+				}
+				<div class="walls__row">
+					<button type="button" pButton outlined [disabled]="p.closed || p.walls.length < 3" (click)="close()"><span translate>Замкнути контур</span></button>
+				</div>
+				<div class="walls__row">
+					<button type="button" pButton text size="small" (click)="template()"><span translate>Квартира 3А (зразок)</span></button>
+					<button type="button" pButton text size="small" severity="danger" [disabled]="!p.walls.length && !p.inner.length" (click)="clearWalls()"><span translate>Очистити все</span></button>
+				</div>
+			}
+
+			@case ('inner') {
+				<div class="walls__row">
+					<button type="button" pButton [class.p-button-outlined]="tool() !== 'draw'" icon="pi pi-pencil" (click)="ed.setTool('draw')"><span translate>Малювати стіну</span></button>
+					<button type="button" pButton [class.p-button-outlined]="tool() !== 'room'" icon="pi pi-tag" (click)="ed.setTool('room')"><span translate>Назва кімнати</span></button>
+				</div>
+				@if (tool() === 'draw') {
+					<p class="walls__note" translate>Натисни на плані, протягни й відпусти. Кінці липнуть до кутів і стін.</p>
+				} @else if (tool() === 'room') {
+					<p class="walls__note" translate>Клацни всередині кімнати, щоб поставити її назву.</p>
+				}
+
+				@if (sel?.type === 'inner' && p.inner[sel.index]) {
+					<h3><span translate>Внутрішня стіна</span> №{{ sel.index + 1 }} / {{ p.inner.length }}</h3>
+					<div class="walls__grid">
+						<label><span translate>Довжина, м</span><input type="number" pInputText step="0.05" [(ngModel)]="inner.length" /></label>
+						<label><span translate>Висота, м</span><input type="number" pInputText step="0.05" [(ngModel)]="inner.height" /></label>
+						<label><span translate>Товщина, м</span><input type="number" pInputText step="0.01" [(ngModel)]="inner.thickness" /></label>
+					</div>
+					<div class="walls__row">
+						<button type="button" pButton (click)="applyInner(sel.index)"><span translate>Застосувати</span></button>
+						<button type="button" pButton outlined severity="danger" (click)="deleteInner(sel.index)"><span translate>Видалити</span></button>
+					</div>
+				} @else if (sel?.type === 'room' && p.rooms[sel.index]) {
+					<h3 translate>Назва кімнати</h3>
+					<input pInputText [(ngModel)]="roomName" maxlength="40" (keydown.enter)="applyRoom(sel.index)" />
+					<div class="walls__row">
+						<button type="button" pButton (click)="applyRoom(sel.index)"><span translate>Застосувати</span></button>
+						<button type="button" pButton outlined severity="danger" (click)="deleteRoom(sel.index)"><span translate>Видалити</span></button>
+					</div>
+				} @else if (tool() === 'none') {
+					<p class="walls__note" translate>Клацни стіну, щоб змінити її, тягни її кінці. Назви кімнат теж можна тягти.</p>
+				}
+				<div class="walls__row">
+					<button type="button" pButton text size="small" severity="danger" [disabled]="!p.inner.length" (click)="clearInner()"><span translate>Прибрати внутрішні стіни</span></button>
+				</div>
+			}
+
+			@case ('openings') {
+				<div class="walls__row">
+					<button type="button" pButton [class.p-button-outlined]="tool() !== 'door'" icon="pi pi-sign-in" (click)="ed.setTool('door')"><span translate>Двері</span></button>
+					<button type="button" pButton [class.p-button-outlined]="tool() !== 'window'" icon="pi pi-stop" (click)="ed.setTool('window')"><span translate>Вікно</span></button>
+				</div>
+
+				@if (tool() === 'door') {
+					@let d = ed.door();
+					<p class="walls__note" translate>Клацни стіну, щоб поставити двері.</p>
+					<div class="walls__grid">
+						<label><span translate>Ширина, м</span><input type="number" pInputText step="0.05" [ngModel]="d.width" (ngModelChange)="patchDoor({ width: $event })" /></label>
+						<label><span translate>Висота, м</span><input type="number" pInputText step="0.05" [ngModel]="d.height" (ngModelChange)="patchDoor({ height: $event })" /></label>
+					</div>
+					<label class="walls__check"><p-checkbox binary [ngModel]="d.hingeEnd" (ngModelChange)="patchDoor({ hingeEnd: $event })" /><span translate>Петлі з іншого боку</span></label>
+					<label class="walls__check"><p-checkbox binary [ngModel]="d.swingBack" (ngModelChange)="patchDoor({ swingBack: $event })" /><span translate>Відчиняються в інший бік</span></label>
+				} @else if (tool() === 'window') {
+					@let w = ed.window();
+					<p class="walls__note" translate>Клацни стіну, щоб поставити вікно.</p>
+					<div class="walls__grid">
+						<label><span translate>Ширина, м</span><input type="number" pInputText step="0.05" [ngModel]="w.width" (ngModelChange)="patchWindow({ width: $event })" /></label>
+						<label><span translate>Підвіконня, м</span><input type="number" pInputText step="0.05" [ngModel]="w.sill" (ngModelChange)="patchWindow({ sill: $event })" /></label>
+						<label><span translate>Висота, м</span><input type="number" pInputText step="0.05" [ngModel]="w.height" (ngModelChange)="patchWindow({ height: $event })" /></label>
+					</div>
+				} @else if (selectedOpening(); as so) {
+					<h3>{{ so.op.window ? 'Вікно' : 'Двері' }}</h3>
+					<p class="walls__note"><span translate>Стіна</span>: {{ so.wallLength.toFixed(2) }} × {{ so.wallHeight.toFixed(1) }} м</p>
+					<div class="walls__grid">
+						<label><span translate>Центр від початку стіни, м</span><input type="number" pInputText step="0.05" [(ngModel)]="opening.pos" /></label>
+						<label><span translate>Ширина, м</span><input type="number" pInputText step="0.05" [(ngModel)]="opening.width" /></label>
+						@if (so.op.window) {
+							<label><span translate>Підвіконня, м</span><input type="number" pInputText step="0.05" [(ngModel)]="opening.sill" /></label>
+						}
+						<label><span translate>Висота, м</span><input type="number" pInputText step="0.05" [(ngModel)]="opening.height" /></label>
+					</div>
+					@if (!so.op.window) {
+						<label class="walls__check"><p-checkbox binary [ngModel]="so.op.closed" (ngModelChange)="doorFlag('closed', $event)" /><span translate>Зачинені</span></label>
+						<label class="walls__check"><p-checkbox binary [ngModel]="so.op.hingeEnd" (ngModelChange)="doorFlag('hingeEnd', $event)" /><span translate>Петлі з іншого боку</span></label>
+						<label class="walls__check"><p-checkbox binary [ngModel]="so.op.swingBack" (ngModelChange)="doorFlag('swingBack', $event)" /><span translate>Відчиняються в інший бік</span></label>
+					}
+					<div class="walls__row">
+						<button type="button" pButton (click)="applyOpening()"><span translate>Застосувати</span></button>
+						<button type="button" pButton outlined severity="danger" (click)="deleteOpening()"><span translate>Видалити</span></button>
+					</div>
+				} @else {
+					<p class="walls__note" translate>Обери інструмент або клацни двері чи вікно на плані.</p>
+				}
+				<div class="walls__row">
+					<button type="button" pButton text size="small" severity="danger" (click)="clearOpenings()"><span translate>Прибрати всі двері й вікна</span></button>
+				</div>
+			}
+		}
+	}
+
+	@if (ed.message()) {
+		<p class="walls__message" [class.walls__message--error]="ed.error()">{{ ed.message() }}</p>
+	}
+</div>

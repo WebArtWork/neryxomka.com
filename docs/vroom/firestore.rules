@@ -1,0 +1,93 @@
+rules_version = '2';
+
+// VRoom projects shared between the VRoom app and the web editor, Firebase project vroom-8ef42.
+//
+// The project keeps ONE published rule set for every app that uses it (Assetra, OpenUnity, the older VRoom
+// blocks). Do not publish this file as it is: merge the functions and the two match blocks below into the
+// published set and keep everything that is already there.
+//
+// Who is who:
+// - VRoom players sign in with Firebase Auth as usual: request.auth.uid is their uid.
+// - Web editor users sign in with a custom token from the web editor's backend: uid "web-<user id>",
+//   claim wid = their web user id, claim webAdmin = true for the web editor's admins.
+// - Super accounts: every uid listed in vroom_config/access.superUids, plus every webAdmin token.
+//   They read and write every project.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // The web user id of the caller, or '' for VRoom players and guests.
+    function webId() {
+      return signedIn() ? request.auth.token.get('wid', '') : '';
+    }
+
+    function superUser() {
+      let access = /databases/$(database)/documents/vroom_config/access;
+      return signedIn() && (
+        request.auth.token.get('webAdmin', false) == true ||
+        (exists(access) && request.auth.uid in get(access).data.get('superUids', []))
+      );
+    }
+
+    function projectOwner(data) {
+      return signedIn() && data.ownerUid == request.auth.uid;
+    }
+
+    // Who the web editor lets in, copied onto the project by its backend:
+    // access = { ownerId, public, viewers }. Public: everyone, guests too. Otherwise its owner and viewers.
+    function webAccess(data) {
+      let a = data.get('access', null);
+      return a != null && (
+        a.get('public', false) == true ||
+        (webId() != '' && (a.get('ownerId', '') == webId() || webId() in a.get('viewers', [])))
+      );
+    }
+
+    // The web owner may edit the project too.
+    function webOwner(data) {
+      let a = data.get('access', null);
+      return a != null && webId() != '' && a.get('ownerId', '') == webId();
+    }
+
+    // listingId and access are written only by the web editor's backend (Admin SDK, no rules).
+    function linkUnchanged() {
+      return request.resource.data.get('listingId', null) == resource.data.get('listingId', null)
+        && request.resource.data.get('access', null) == resource.data.get('access', null);
+    }
+
+    // vroom_projects/{projectId}: one apartment; `scene` is a 3D ITKP scene document.
+    match /vroom_projects/{projectId} {
+      allow get: if superUser()
+        || projectOwner(resource.data)
+        || webAccess(resource.data);
+
+      // Lists: super accounts see everything, players list their own (where ownerUid == uid).
+      allow list: if superUser() || (signedIn() && resource.data.ownerUid == request.auth.uid);
+
+      allow create: if superUser() || (
+        projectOwner(request.resource.data) &&
+        request.resource.data.get('listingId', null) == null &&
+        request.resource.data.get('access', null) == null
+      );
+
+      // The creator and the web owner may change a project; ownerUid, listingId and access never change here.
+      allow update: if superUser() || (
+        (projectOwner(resource.data) || webOwner(resource.data)) &&
+        request.resource.data.ownerUid == resource.data.ownerUid &&
+        linkUnchanged()
+      );
+
+      allow delete: if superUser() || projectOwner(resource.data);
+    }
+
+    // vroom_config/access: { superUids: [...] }, edited by hand in the console.
+    match /vroom_config/{docId} {
+      allow read: if superUser();
+      allow write: if false;
+    }
+  }
+}

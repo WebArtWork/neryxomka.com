@@ -22,7 +22,15 @@
 			/>
 
 			@if (!markers().length) {
-			<p class="map-page__empty" translate>Немає об'єктів із координатами.</p>
+			<div class="map-page__empty">
+				@if (activeCategory() === 'properties') {
+				<app-property-status>
+					<p translate>Немає об'єктів із координатами.</p>
+				</app-property-status>
+				} @else {
+				<p translate>Немає об'єктів із координатами.</p>
+				}
+			</div>
 			}
 		</div>
 

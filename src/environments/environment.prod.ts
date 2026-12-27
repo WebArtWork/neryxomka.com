@@ -6,6 +6,27 @@ export const environment = {
 	contact: {
 		slug: 'neryxomka.com',
 	},
+	// Two Firebase projects, both public web configs by design (the Firestore rules decide access):
+	// neryxomkaFirebase holds neryxomka's own data (properties, property_shares, tours; rules in
+	// firestore.rules), vroomFirebase only the VRoom projects, shared with the VRoom game, Assetra and
+	// OpenUnity (rules in docs/vroom/firestore.rules; appId is that project's "Neryxomka" web app).
+	neryxomkaFirebase: {
+		apiKey: 'AIzaSyBAOEPcFuC1FvBkZMzhyqrfTEVej0xJVjA',
+		authDomain: 'neryxomka-app.firebaseapp.com',
+		projectId: 'neryxomka-app',
+		storageBucket: 'neryxomka-app.firebasestorage.app',
+		messagingSenderId: '326913905637',
+		appId: '1:326913905637:web:817944f0c393101404950c',
+		measurementId: 'G-L6RKW6FC4E',
+	},
+	vroomFirebase: {
+		apiKey: 'AIzaSyDDvvPlZfa7RSmpZUaqHTHqu7LK9yXgQxc',
+		authDomain: 'vroom-8ef42.firebaseapp.com',
+		projectId: 'vroom-8ef42',
+		storageBucket: 'vroom-8ef42.firebasestorage.app',
+		messagingSenderId: '398914265119',
+		appId: '1:398914265119:web:41e51a170dceb07018752a',
+	},
 	sign: {
 		logo: '',
 		email: '',

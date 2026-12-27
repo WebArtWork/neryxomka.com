@@ -5,6 +5,7 @@ import { ButtonModule } from '@wawjs/ngx-prime/button';
 import { InputTextModule } from '@wawjs/ngx-prime/inputtext';
 import { MultiSelectModule } from '@wawjs/ngx-prime/multiselect';
 import { SelectModule } from '@wawjs/ngx-prime/select';
+import { PropertyStatusComponent } from '../../../features/property/property-status/property-status.component';
 import { ListingRelationType, ListingShortComponent } from '../../../features/listing/listing-short/listing-short.component';
 import { Listing, ListingStatus, ListingType } from '../../../features/listing/listing.interface';
 import { listings } from '../../../features/listing/listing.data';
@@ -57,6 +58,7 @@ const LISTING_STATUS_LABELS: Record<ListingStatus, string> = {
 
 @Component({
 	imports: [
+		PropertyStatusComponent,
 		ListingShortComponent,
 		FormsModule,
 		RouterLink,

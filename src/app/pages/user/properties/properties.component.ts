@@ -5,11 +5,12 @@ import { ButtonModule } from '@wawjs/ngx-prime/button';
 import { InputTextModule } from '@wawjs/ngx-prime/inputtext';
 import { TranslateDirective, TranslateService } from '@wawjs/ngx-translate';
 import { PropertyShortComponent } from '../../../features/property/property-short/property-short.component';
+import { PropertyStatusComponent } from '../../../features/property/property-status/property-status.component';
 import { Property } from '../../../features/property/property.interface';
-import { properties } from '../../../features/property/property.data';
+import { propertyList } from '../../../features/property/property.data';
 
 @Component({
-	imports: [PropertyShortComponent, FormsModule, RouterLink, ButtonModule, InputTextModule, TranslateDirective],
+	imports: [PropertyShortComponent, PropertyStatusComponent, FormsModule, RouterLink, ButtonModule, InputTextModule, TranslateDirective],
 	templateUrl: './properties.component.html',
 	styleUrl: './properties.component.scss',
 })
@@ -22,9 +23,9 @@ export class PropertiesComponent {
 	readonly results = computed<Property[]>(() => {
 		const term = this.searchTerm().trim().toLowerCase();
 
-		if (!term) return properties;
+		if (!term) return propertyList();
 
-		return properties.filter((item) => {
+		return propertyList().filter((item) => {
 			const haystack = [item.address, item.city, item.country]
 				.filter(Boolean)
 				.join(' ')

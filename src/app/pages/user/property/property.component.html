@@ -2,6 +2,16 @@
 
 	@if (entity(); as item) {
 	@let rel = relations();
+	<div class="property__actions">
+		<a pButton outlined [routerLink]="['/property', item._id, '3d']">
+			<i class="pi pi-box"></i>
+			<span translate>3D-план</span>
+		</a>
+		<a pButton outlined [routerLink]="['/property', item._id, 'tour']">
+			<i class="pi pi-images"></i>
+			<span translate>360° тур</span>
+		</a>
+	</div>
 	<app-property-view
 		[entity]="item"
 		[complex]="rel?.complex"
@@ -14,7 +24,9 @@
 	/>
 	} @else {
 	<p-card class="property__not-found">
-		<p translate>Об'єкт нерухомості не знайдено.</p>
+		<app-property-status>
+			<p translate>Об'єкт нерухомості не знайдено.</p>
+		</app-property-status>
 	</p-card>
 	}
 </section>

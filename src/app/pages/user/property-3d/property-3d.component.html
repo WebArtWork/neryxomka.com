@@ -1,0 +1,291 @@
+<section class="p3d">
+	<header class="p3d__header">
+		<a pButton text class="p3d__back" [routerLink]="['/property', propertyId()]">
+			<i class="pi pi-arrow-left"></i>
+			<span translate>До об'єкта</span>
+		</a>
+		<h1 class="p3d__title">
+			<span translate>3D-план</span>
+			<small>{{ title() }}</small>
+		</h1>
+	</header>
+
+	@switch (state()) {
+		@case ('loading') {
+			<p class="p3d__note" translate>Завантаження 3D...</p>
+		}
+		@case ('forbidden') {
+			<div class="p3d__empty">
+				<i class="pi pi-lock"></i>
+				<p translate>3D цього об'єкта приватне. Його бачать лише власник і люди, яким він надав доступ.</p>
+				@if (!signedIn()) {
+					<a pButton routerLink="/sign"><span translate>Увійти</span></a>
+				}
+			</div>
+		}
+		@case ('error') {
+			<div class="p3d__empty">
+				<i class="pi pi-exclamation-triangle"></i>
+				<p translate>Не вдалося завантажити 3D.</p>
+				@if (message()) {
+					<p class="p3d__error">{{ message() }}</p>
+				}
+				<button type="button" pButton (click)="load(propertyId())"><span translate>Спробувати ще раз</span></button>
+			</div>
+		}
+		@case ('no-3d') {
+			<div class="p3d__empty">
+				<i class="pi pi-objects-column"></i>
+				<p translate>У цього об'єкта ще немає 3D-плану.</p>
+				@if (signedIn()) {
+					<div class="p3d__row">
+						<input pInputText [(ngModel)]="newProjectName" placeholder="Назва проєкту" />
+						<button type="button" pButton [disabled]="busy()" (click)="start()">
+							<span translate>Створити 3D-план</span>
+						</button>
+					</div>
+				} @else {
+					<a pButton routerLink="/sign"><span translate>Увійти, щоб створити</span></a>
+				}
+				@if (message()) {
+					<p class="p3d__error">{{ message() }}</p>
+				}
+			</div>
+		}
+		@case ('ready') {
+			<nav class="p3d__modes">
+				@for (item of modes; track item.label) {
+					@if (!item.mode || canEdit()) {
+						<a
+							pButton
+							[class.p-button-outlined]="editMode() !== item.mode"
+							[routerLink]="modeLink(item.mode)"
+							queryParamsHandling="preserve"
+						>
+							<i [class]="item.icon"></i>
+							<span translate>{{ item.label }}</span>
+						</a>
+					}
+				}
+				<span class="p3d__spacer"></span>
+				<p-selectbutton
+					[options]="viewOptions"
+					optionLabel="label"
+					optionValue="value"
+					[allowEmpty]="false"
+					[ngModel]="view()"
+					(ngModelChange)="view.set($event)"
+				/>
+				<button type="button" pButton outlined icon="pi pi-expand" title="Показати весь план" (click)="renderer()?.frame()"></button>
+				@if (!editMode() && view() === '3d') {
+					<button
+						type="button"
+						pButton
+						[class.p-button-outlined]="!walk()"
+						icon="pi pi-user"
+						title="Прогулянка: WASD або стрілки, Shift біжить, тягніть мишею, щоб дивитись"
+						(click)="walk.set(!walk())"
+					>
+						<span translate>Прогулянка</span>
+					</button>
+					@if (walk()) {
+						<p-selectbutton
+							[options]="eyeOptions"
+							optionLabel="label"
+							optionValue="value"
+							[allowEmpty]="false"
+							[ngModel]="eyeHeight()"
+							(ngModelChange)="eyeHeight.set($event)"
+						/>
+					}
+				}
+				@if (editMode()) {
+					<button type="button" pButton [disabled]="!dirty() || busy()" (click)="save()">
+						<i class="pi pi-save"></i>
+						<span translate>Зберегти</span>
+					</button>
+				}
+			</nav>
+
+			@if (conflict() !== null) {
+				<div class="p3d__conflict" role="alert">
+					<p translate>Цей проєкт уже змінили в іншому місці. Оберіть, яку версію залишити.</p>
+					<button type="button" pButton outlined size="small" [disabled]="busy()" (click)="takeTheirs()">
+						<span translate>Відкрити нову версію</span>
+					</button>
+					<button type="button" pButton severity="danger" size="small" [disabled]="busy()" (click)="keepMine()">
+						<span translate>Замінити моєю</span>
+					</button>
+				</div>
+			}
+
+			@if (building(); as b) {
+				@if (b.floors.length > 1 || canEdit()) {
+					<nav class="p3d__floors">
+						<span class="p3d__floors-label" translate>Поверхи</span>
+						<p-selectbutton
+							[options]="floorOptions()"
+							optionLabel="label"
+							optionValue="value"
+							[allowEmpty]="false"
+							[ngModel]="floor()"
+							(ngModelChange)="selectFloor($event)"
+						/>
+						@if (b.floors.length > 1 && view() === '3d') {
+							<p-selectbutton
+								[options]="visibilityOptions"
+								optionLabel="label"
+								optionValue="value"
+								[allowEmpty]="false"
+								[ngModel]="floorVisibility()"
+								(ngModelChange)="floorVisibility.set($event)"
+							/>
+						}
+						@if (editMode() === 'walls') {
+							<input
+								pInputText
+								class="p3d__floor-name"
+								[ngModel]="draft()?.floorName"
+								(ngModelChange)="renameFloor($event)"
+								placeholder="Назва поверху"
+							/>
+							<button type="button" pButton outlined icon="pi pi-plus" title="Додати поверх" (click)="addFloor()"></button>
+							<button type="button" pButton outlined icon="pi pi-clone" title="Копіювати цей поверх нагору" (click)="duplicateFloor()"></button>
+							@if (b.floors.length > 1) {
+								<button
+									type="button"
+									pButton
+									outlined
+									severity="danger"
+									icon="pi pi-trash"
+									title="Видалити цей поверх"
+									(click)="removeFloor()"
+								></button>
+							}
+						}
+					</nav>
+				}
+			}
+
+			<div class="p3d__body">
+				<div class="p3d__stage">
+					@if (building(); as b) {
+						<app-vroom-viewer
+							[building]="b"
+							[floor]="floor()"
+							[floorVisibility]="floorVisibility()"
+							[walk]="walking()"
+							[eyeHeight]="eyeHeight()"
+							[dark]="dark()"
+							[view]="view()"
+							[showInfra]="editMode() === 'infra'"
+							[frameKey]="current()?.id ?? ''"
+							(ready)="renderer.set($event)"
+						/>
+						@if (editMode() === 'walls' && view() === 'plan') {
+							<app-vroom-plan-editor [editor]="walls" [renderer]="renderer()" />
+						}
+						@if (editMode() === 'infra' && draft()) {
+							<app-vroom-infra-overlay [editor]="infra" [renderer]="renderer()" />
+						}
+						@if (editMode() === 'furniture') {
+							<app-vroom-furniture-overlay [editor]="furniture" [renderer]="renderer()" />
+						}
+						@if (editMode() === 'finish') {
+							<app-vroom-finish-overlay [editor]="finish" [renderer]="renderer()" />
+						}
+					} @else {
+						<div class="p3d__empty">
+							<p translate>Немає проєктів, які ви можете переглянути.</p>
+						</div>
+					}
+				</div>
+
+				<aside class="p3d__side">
+					@if (editMode() === 'walls' && draft()) {
+						<section class="p3d__panel">
+							<h2 translate>Стіни</h2>
+							<app-vroom-walls-panel [editor]="walls" />
+						</section>
+					}
+					@if (editMode() === 'infra' && draft()) {
+						<section class="p3d__panel">
+							<h2 translate>Інфраструктура</h2>
+							<app-vroom-infra-panel [editor]="infra" />
+						</section>
+					}
+					@if (editMode() === 'furniture' && draft()) {
+						<section class="p3d__panel">
+							<h2 translate>Меблі</h2>
+							<app-vroom-furniture-panel [editor]="furniture" />
+						</section>
+					}
+					@if (editMode() === 'finish' && draft()) {
+						<section class="p3d__panel">
+							<h2 translate>Оздоблення</h2>
+							<app-vroom-finish-panel [editor]="finish" />
+						</section>
+					}
+					<section class="p3d__panel">
+						<h2 translate>Проєкти</h2>
+						<ul class="p3d__projects">
+							@for (entry of projects(); track entry.id) {
+								<li [class.p3d__project--active]="entry.id === current()?.id">
+									<button type="button" pButton text class="p3d__project-name" (click)="select(entry.id)">
+										{{ entry.doc.name }}
+									</button>
+									@if (entry.id === settings()?.primaryProjectId) {
+										<span class="p3d__badge" translate>Основний</span>
+									} @else if (canEdit()) {
+										<button type="button" pButton text size="small" [disabled]="busy()" (click)="setPrimary(entry.id)">
+											<span translate>Зробити основним</span>
+										</button>
+									}
+									@if (canEdit()) {
+										<button
+											type="button"
+											pButton
+											text
+											severity="danger"
+											size="small"
+											icon="pi pi-times"
+											[disabled]="busy()"
+											(click)="unlink(entry.id)"
+										></button>
+									}
+								</li>
+							}
+						</ul>
+						@if (failed()) {
+							<p class="p3d__error" translate>Не всі проєкти вдалося завантажити.</p>
+							<button type="button" pButton outlined size="small" [disabled]="busy()" (click)="load(propertyId())">
+								<span translate>Спробувати ще раз</span>
+							</button>
+						}
+						@if (canEdit()) {
+							<div class="p3d__row">
+								<input pInputText [(ngModel)]="newProjectName" placeholder="Назва нового проєкту" />
+								<button type="button" pButton icon="pi pi-plus" [disabled]="busy()" (click)="createProject()"></button>
+							</div>
+						}
+						@if (admin()) {
+							<div class="p3d__row">
+								<input pInputText [(ngModel)]="linkProjectId" placeholder="ID проєкту VRoom" />
+								<button type="button" pButton icon="pi pi-link" [disabled]="busy()" (click)="link()"></button>
+							</div>
+						}
+					</section>
+
+					@if (canEdit() && settings(); as s) {
+						<app-listing-share [settings]="s" [propertyId]="propertyId()" (changed)="settings.set($event)" />
+					}
+
+					@if (message()) {
+						<p class="p3d__error">{{ message() }}</p>
+					}
+				</aside>
+			</div>
+		}
+	}
+	<p-confirmdialog />
+</section>
