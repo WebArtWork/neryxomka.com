@@ -1,0 +1,1 @@
+import{ua as D}from"./main-2GM2RCVN.js";var f=D((t,e)=>{(function(){ace.require([`ace/mode/text`],function(o){typeof e==`object`&&typeof t==`object`&&e&&(e.exports=o)})})()});var chunk_4EVTXXSI_default=f();export{chunk_4EVTXXSI_default as default};

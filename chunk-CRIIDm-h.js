@@ -1,0 +1,1 @@
+var t=[{path:``,loadComponent:()=>import(`./chunk-Dp-WpJwk.js`).then(o=>o.HomeComponent)}];export{t as routes};

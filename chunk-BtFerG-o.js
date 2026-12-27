@@ -1,0 +1,1 @@
+var e=[{path:``,loadComponent:()=>import(`./chunk-Csmi55Bj.js`).then(o=>o.ForDevelopersPageComponent)}];export{e as routes};

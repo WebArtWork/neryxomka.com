@@ -1,0 +1,1 @@
+import{n as p}from"./chunk-BI0pPzbc.js";import"./main-2GM2RCVN.js";var n=[{path:``,canDeactivate:[p],loadComponent:()=>import(`./chunk-By8ITaVo.js`).then(t=>t.PropertyTourComponent)}];export{n as routes};

@@ -1,0 +1,1 @@
+var t=[{path:``,loadComponent:()=>import(`./chunk-CM2YK0Bn.js`).then(o=>o.ProfileComponent)}];export{t as routes};

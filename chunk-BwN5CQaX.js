@@ -1,0 +1,1 @@
+import{n as p}from"./chunk-BI0pPzbc.js";import"./main-2GM2RCVN.js";var o=[{path:``,canDeactivate:[p],runGuardsAndResolvers:`paramsOrQueryParamsChange`,loadComponent:()=>import(`./chunk-Cwy8e1p9.js`).then(a=>a.Property3dComponent)}];export{o as routes};

@@ -1,0 +1,1 @@
+var t=[{path:``,loadComponent:()=>import(`./chunk-DD4NECz3.js`).then(o=>o.ForAgentsPageComponent)}];export{t as routes};

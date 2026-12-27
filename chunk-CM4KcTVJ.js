@@ -1,0 +1,1 @@
+import{$ as xs,A as Fs,B as _s,F as Xi,G as nn,H as e1,I as Y,J as re,K as nr,L as Y0,N as Qa,P as X0,Q as vs,R as Z0,U as gs,V as dn,W as hs,X as tr,Y as t1,Z as ts,et as ys,j as Ge,k as De,q as r1,z as Zr}from"./main-2GM2RCVN.js";export{t1 as clientsRoutes,e1 as usersRoutes};

@@ -1,0 +1,1 @@
+var e=[{path:``,loadComponent:()=>import(`./chunk-p41__Xer.js`).then(o=>o.DevelopersComponent)}];export{e as routes};

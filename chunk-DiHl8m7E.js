@@ -1,0 +1,1 @@
+var t=[{path:``,loadComponent:()=>import(`./chunk-BwBYspA7.js`).then(o=>o.MapComponent)}];export{t as routes};
