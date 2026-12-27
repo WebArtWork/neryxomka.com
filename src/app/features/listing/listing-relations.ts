@@ -7,7 +7,7 @@ import { complexes } from '../complex/complex.data';
 import { Developer } from '../developer/developer.interface';
 import { developers } from '../developer/developer.data';
 import { Property } from '../property/property.interface';
-import { properties } from '../property/property.data';
+import { propertyById } from '../property/property.data';
 import { Listing, ListingStatus, ListingType } from './listing.interface';
 
 /**
@@ -50,14 +50,13 @@ export interface ListingRelations {
 	agent: Agent | null;
 }
 
-const _propertyById = new Map<string, Property>(properties.map((p) => [p._id, p]));
 const _complexById = new Map<string, Complex>(complexes.map((c) => [c._id, c]));
 const _developerById = new Map<string, Developer>(developers.map((d) => [d._id, d]));
 const _agencyById = new Map<string, Agency>(agencies.map((a) => [a._id, a]));
 const _agentById = new Map<string, Agent>(agents.map((a) => [a._id, a]));
 
 export function propertyForListing(listing: Listing): Property | null {
-	return _propertyById.get(listing.propertyId) ?? null;
+	return propertyById(listing.propertyId) ?? null;
 }
 
 export function relationsForListing(listing: Listing): ListingRelations {

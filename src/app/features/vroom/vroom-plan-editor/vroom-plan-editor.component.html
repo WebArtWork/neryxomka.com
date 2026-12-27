@@ -1,0 +1,87 @@
+@if (shapes(); as s) {
+	<svg class="plan" xmlns="http://www.w3.org/2000/svg">
+		<!-- interior walls: a dark line with a white halo, thinner than the contour -->
+		@for (w of s.inner; track $index) {
+			<line class="halo" [attr.x1]="w.a.x" [attr.y1]="w.a.y" [attr.x2]="w.b.x" [attr.y2]="w.b.y" [attr.stroke-width]="w.selected ? 10 : 8" />
+			<line class="inner" [class.selected]="w.selected" [attr.x1]="w.a.x" [attr.y1]="w.a.y" [attr.x2]="w.b.x" [attr.y2]="w.b.y" [attr.stroke-width]="w.selected ? 6 : 4.5" />
+		}
+
+		<!-- the exterior contour -->
+		@for (w of s.exterior; track $index) {
+			<line class="halo" [attr.x1]="w.a.x" [attr.y1]="w.a.y" [attr.x2]="w.b.x" [attr.y2]="w.b.y" [attr.stroke-width]="w.selected ? 13 : 11" />
+			<line class="outer" [class.selected]="w.selected" [attr.x1]="w.a.x" [attr.y1]="w.a.y" [attr.x2]="w.b.x" [attr.y2]="w.b.y" [attr.stroke-width]="w.selected ? 8 : 6" />
+		}
+
+		<!-- doors and windows -->
+		@for (o of s.openings; track $index) {
+			<line class="opening" [class.window]="o.window" [class.selected]="o.selected" [attr.x1]="o.a.x" [attr.y1]="o.a.y" [attr.x2]="o.b.x" [attr.y2]="o.b.y" [attr.stroke-width]="o.selected ? 11 : 8" />
+			@if (o.swing) {
+				<path class="swing" [class.selected]="o.selected" [attr.d]="o.swing" />
+			}
+		}
+
+		@if (s.ghost; as g) {
+			<line class="ghost" [class.bad]="!g.ok" [attr.x1]="g.a.x" [attr.y1]="g.a.y" [attr.x2]="g.b.x" [attr.y2]="g.b.y" stroke-width="11" />
+			@if (g.swing) {
+				<path class="swing ghost-swing" [attr.d]="g.swing" />
+			}
+		}
+
+		@if (s.drawLine; as d) {
+			<line class="drawing" [attr.x1]="d.a.x" [attr.y1]="d.a.y" [attr.x2]="d.b.x" [attr.y2]="d.b.y" stroke-width="4" />
+		}
+
+		<!-- sizes -->
+		@for (l of s.exteriorLabels; track $index) {
+			<g class="size" [class.selected]="l.selected" [attr.transform]="'translate(' + l.x + ',' + l.y + ')'">
+				<rect x="-32" y="-11" width="64" height="22" rx="6" />
+				<text text-anchor="middle" dominant-baseline="central">{{ l.text }}</text>
+			</g>
+		}
+		@for (l of s.innerLabels; track $index) {
+			<g class="size small" [class.selected]="l.selected" [attr.transform]="'translate(' + l.x + ',' + l.y + ')'">
+				<rect x="-22" y="-10" width="44" height="20" rx="6" />
+				<text text-anchor="middle" dominant-baseline="central">{{ l.text }}</text>
+			</g>
+		}
+
+		<!-- room names -->
+		@for (r of s.rooms; track $index) {
+			<g class="room" [class.selected]="r.selected" [class.editable]="s.roomsEditable" [attr.transform]="'translate(' + r.x + ',' + r.y + ')'">
+				<rect [attr.x]="-r.w / 2" y="-12" [attr.width]="r.w" height="24" rx="12" />
+				<text text-anchor="middle" dominant-baseline="central">{{ r.name }}</text>
+			</g>
+		}
+
+		<!-- handles -->
+		@for (p of s.innerEnds; track $index) {
+			<rect class="end" [attr.x]="p.x - 6" [attr.y]="p.y - 6" width="12" height="12" rx="2" />
+		}
+		@for (p of s.corners; track $index) {
+			<rect class="corner" [attr.x]="p.x - 8" [attr.y]="p.y - 8" width="16" height="16" rx="3" />
+		}
+
+		<!-- the ruler -->
+		@for (r of s.ruler; track $index) {
+			@if (r.text.startsWith('Стіна')) {
+				<g class="ruler-box" [attr.transform]="'translate(' + r.x + ',' + r.y + ')'">
+					<rect x="-60" y="-12" width="120" height="24" rx="6" />
+					<text text-anchor="middle" dominant-baseline="central">{{ r.text }}</text>
+				</g>
+			} @else {
+				<line class="ruler" [attr.x1]="r.a.x" [attr.y1]="r.a.y" [attr.x2]="r.b.x" [attr.y2]="r.b.y" />
+				@for (t of r.ticks; track $index) {
+					<line class="ruler" [attr.x1]="t.a.x" [attr.y1]="t.a.y" [attr.x2]="t.b.x" [attr.y2]="t.b.y" />
+				}
+				<g class="ruler-box" [attr.transform]="'translate(' + r.x + ',' + r.y + ')'">
+					<rect x="-34" y="-11" width="68" height="22" rx="6" />
+					<text text-anchor="middle" dominant-baseline="central">{{ r.text }}</text>
+				</g>
+			}
+		}
+
+		@if (s.snapMark; as m) {
+			<circle class="snap" [class.hit]="m.kind > 0" [attr.cx]="m.x" [attr.cy]="m.y" [attr.r]="m.kind > 0 ? 8 : 5" />
+		}
+	</svg>
+}

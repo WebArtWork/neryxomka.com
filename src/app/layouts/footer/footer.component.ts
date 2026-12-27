@@ -42,7 +42,6 @@ export class FooterComponent {
 			to: '/for-property-owners',
 		},
 		{ label: 'Профіль', icon: 'user', to: '/profile' },
-		{ label: 'Відгук', icon: 'comment', to: '/feedback' },
 		{
 			label: 'Користувачі',
 			icon: 'user-edit',
@@ -53,12 +52,6 @@ export class FooterComponent {
 			label: 'Клієнти',
 			icon: 'users',
 			to: '/admin/clients',
-			adminOnly: true,
-		},
-		{
-			label: 'Форми',
-			icon: 'table',
-			to: '/admin/forms',
 			adminOnly: true,
 		},
 		{

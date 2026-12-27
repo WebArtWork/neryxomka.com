@@ -5,3 +5,13 @@
 
 	&__not-found { text-align: center; color: var(--c-text-secondary); }
 }
+
+.property__actions {
+	display: flex;
+	justify-content: flex-end;
+	margin-bottom: 12px;
+
+	a i {
+		margin-right: 6px;
+	}
+}

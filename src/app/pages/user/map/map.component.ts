@@ -5,7 +5,7 @@ import { CardModule } from '@wawjs/ngx-prime/card';
 import { PropertyShortComponent } from '../../../features/property/property-short/property-short.component';
 import { LeafletMapComponent, LeafletMapMarker } from '../../../shared/leaflet-map/leaflet-map.component';
 import { Property } from '../../../features/property/property.interface';
-import { properties } from '../../../features/property/property.data';
+import { propertyById, propertyList } from '../../../features/property/property.data';
 import { TranslateDirective, TranslateService } from '@wawjs/ngx-translate';
 
 type MapCategory = 'properties' | 'agencies' | 'developers';
@@ -41,7 +41,7 @@ export class MapComponent {
 	readonly selected = signal<Property | null>(null);
 	private readonly _focusCenter = signal<{ lat: number; lng: number } | null>(null);
 
-	readonly propertiesWithCoords = computed(() => properties.filter((item) => item.coordinates));
+	readonly propertiesWithCoords = computed(() => propertyList().filter((item) => item.coordinates));
 
 	private readonly _defaultCenter = computed<{ lat: number; lng: number }>(() => {
 		const withCoords = this.propertiesWithCoords();
@@ -75,7 +75,7 @@ export class MapComponent {
 	}
 
 	onMarkerSelected(marker: LeafletMapMarker): void {
-		const property = properties.find((item) => item._id === marker.id) ?? null;
+		const property = propertyById(marker.id) ?? null;
 		this.selected.set(property);
 	}
 

@@ -1,16 +1,17 @@
 import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
+import { ButtonModule } from '@wawjs/ngx-prime/button';
 import { CardModule } from '@wawjs/ngx-prime/card';
 import { TranslateDirective } from '@wawjs/ngx-translate';
 import { PropertyViewComponent } from '../../../features/property/property-view/property-view.component';
 import { Property } from '../../../features/property/property.interface';
-import { properties } from '../../../features/property/property.data';
+import { propertyById } from '../../../features/property/property.data';
 import { PropertyRelations, relationsForProperty } from '../../../features/property/property-relations';
 
 @Component({
-	imports: [PropertyViewComponent, CardModule, TranslateDirective],
+	imports: [PropertyViewComponent, ButtonModule, CardModule, RouterLink, TranslateDirective],
 	templateUrl: './property.component.html',
 	styleUrl: './property.component.scss',
 })
@@ -23,7 +24,7 @@ export class PropertyComponent {
 	);
 
 	readonly entity = computed<Property | undefined>(() =>
-		properties.find((item) => item._id === this._id()),
+		propertyById(this._id()),
 	);
 
 	readonly relations = computed<PropertyRelations | null>(() => {

@@ -5,7 +5,7 @@ import { Complex, ComplexStatus } from '../complex.interface';
 import { Developer } from '../../developer/developer.interface';
 import { developers } from '../../developer/developer.data';
 import { Property } from '../../property/property.interface';
-import { properties } from '../../property/property.data';
+import { propertyById } from '../../property/property.data';
 import { Listing } from '../../listing/listing.interface';
 import { listings } from '../../listing/listing.data';
 import { PropertyRecord } from '../../record/record.interface';
@@ -23,7 +23,6 @@ const STATUS_LABELS: Record<ComplexStatus, string> = {
 };
 
 const _developerById = new Map<string, Developer>(developers.map((d) => [d._id, d]));
-const _propertyById = new Map<string, Property>(properties.map((p) => [p._id, p]));
 const _listingById = new Map<string, Listing>(listings.map((l) => [l._id, l]));
 const _recordById = new Map<string, PropertyRecord>(records.map((r) => [r._id, r]));
 
@@ -52,7 +51,7 @@ export class ComplexViewComponent {
 	);
 
 	readonly relatedProperties = computed<Property[]>(() =>
-		this.entity.propertyIds.map((id) => _propertyById.get(id)).filter((p): p is Property => !!p),
+		this.entity.propertyIds.map((id) => propertyById(id)).filter((p): p is Property => !!p),
 	);
 
 	readonly relatedListings = computed<Listing[]>(() =>

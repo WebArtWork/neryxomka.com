@@ -1,0 +1,39 @@
+<h2 translate>Доступ до 3D і туру</h2>
+<p-selectbutton
+	[options]="visibilityOptions"
+	optionLabel="label"
+	optionValue="value"
+	[allowEmpty]="false"
+	[disabled]="busy()"
+	[ngModel]="settings().visibility"
+	(ngModelChange)="setVisibility($event)"
+/>
+@if (settings().visibility === 'public') {
+	<p class="share__note" translate>Усі можуть переглянути 3D-план і 360° тур, наприклад, коли ви продаєте об'єкт.</p>
+} @else {
+	<p class="share__note" translate>Бачите лише ви та люди зі списку.</p>
+	<ul class="share__viewers">
+		@for (viewer of settings().viewers; track viewer) {
+			<li>
+				<span>{{ viewer }}</span>
+				<button
+					type="button"
+					pButton
+					text
+					severity="danger"
+					size="small"
+					icon="pi pi-times"
+					[disabled]="busy()"
+					(click)="removeViewer(viewer)"
+				></button>
+			</li>
+		}
+	</ul>
+	<div class="share__row">
+		<input pInputText [(ngModel)]="newViewerId" placeholder="ID користувача" (keydown.enter)="addViewer()" />
+		<button type="button" pButton icon="pi pi-user-plus" [disabled]="busy()" (click)="addViewer()"></button>
+	</div>
+}
+@if (message()) {
+	<p class="share__error">{{ message() }}</p>
+}

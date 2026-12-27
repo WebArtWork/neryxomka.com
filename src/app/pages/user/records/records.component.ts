@@ -8,11 +8,10 @@ import { RecordViewComponent } from '../../../features/record/record-view/record
 import { PropertyRecord } from '../../../features/record/record.interface';
 import { records } from '../../../features/record/record.data';
 import { Property } from '../../../features/property/property.interface';
-import { properties } from '../../../features/property/property.data';
+import { propertyById } from '../../../features/property/property.data';
 import { User } from '../../../features/user/user.interface';
 import { users } from '../../../features/user/user.data';
 
-const _propertyById = new Map<string, Property>(properties.map((p) => [p._id, p]));
 const _userById = new Map<string, User>(users.map((u) => [u._id, u]));
 
 @Component({
@@ -34,7 +33,7 @@ export class RecordsComponent {
 
 	readonly property = computed<Property | null>(() => {
 		const record = this.entity();
-		return record ? (_propertyById.get(record.propertyId) ?? null) : null;
+		return record ? (propertyById(record.propertyId) ?? null) : null;
 	});
 
 	readonly author = computed<User | null>(() => {

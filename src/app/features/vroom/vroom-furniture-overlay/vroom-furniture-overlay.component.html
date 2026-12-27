@@ -1,0 +1,10 @@
+@if (guides(); as g) {
+	<svg class="levels" xmlns="http://www.w3.org/2000/svg">
+		@for (l of g.lines; track $index) {
+			<line [class.same]="l.same" [class.main]="l.main" [attr.x1]="l.a.x" [attr.y1]="l.a.y" [attr.x2]="l.b.x" [attr.y2]="l.b.y" />
+		}
+		@if (g.label; as t) {
+			<text [attr.x]="t.x" [attr.y]="t.y" [class.same]="t.same">{{ t.text }}</text>
+		}
+	</svg>
+}

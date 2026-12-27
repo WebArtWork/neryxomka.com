@@ -114,15 +114,6 @@
 
 	<app-nav-icon
 		[class.sidebar--minimized-icon]="!showNames()"
-		[name]="showNames() ? translateService.translate('Forms')() : ''"
-		[ariaLabel]="translateService.translate('Forms')()"
-		(click)="closeIfOverlay()"
-		routerLink="/admin/forms"
-		icon="table"
-	/>
-
-	<app-nav-icon
-		[class.sidebar--minimized-icon]="!showNames()"
 		[name]="showNames() ? translateService.translate('Translates')() : ''"
 		[ariaLabel]="translateService.translate('Translates')()"
 		routerLink="/admin/translates"
@@ -194,15 +185,6 @@
 		(click)="closeIfOverlay()"
 		routerLink="/for-property-owners"
 		icon="home"
-	/>
-
-	<app-nav-icon
-		[class.sidebar--minimized-icon]="!showNames()"
-		[name]="showNames() ? translateService.translate('Feedback')() : ''"
-		[ariaLabel]="translateService.translate('Feedback')()"
-		(click)="closeIfOverlay()"
-		routerLink="/feedback"
-		icon="comment"
 	/>
 
 	<hr class="my-2 border-0 border-t-2 border-t-[var(--c-text-primary)]" />

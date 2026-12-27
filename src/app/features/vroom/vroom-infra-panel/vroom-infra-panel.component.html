@@ -1,0 +1,141 @@
+@let ed = editor();
+@let p = project();
+@let sel = ed.selected();
+
+<div class="infra">
+	<p class="infra__note" translate>Усі мережі за один клік: за планом, назвами кімнат і правилами. Далі кожну можна змінити вручну.</p>
+
+	<div class="infra__row">
+		<button type="button" pButton outlined size="small" icon="pi pi-undo" [disabled]="!ed.canUndo" (click)="ed.undo()" title="Скасувати (Ctrl+Z)"></button>
+		<button type="button" pButton outlined size="small" icon="pi pi-refresh" [disabled]="!ed.canRedo" (click)="ed.redo()" title="Повернути (Ctrl+Y)"></button>
+		<span class="infra__hint" translate>Клацни позначку, щоб вибрати й перетягнути її вздовж стін.</span>
+	</div>
+
+	@if (p) {
+		<div class="infra__row">
+			<button type="button" pButton icon="pi pi-bolt" (click)="ed.autoLayout()">
+				@if (mode() === 1) {
+					<span translate>Прокласти заново</span>
+				} @else {
+					<span translate>Прокласти все автоматично</span>
+				}
+			</button>
+			@if (mode() !== 2) {
+				<button type="button" pButton outlined (click)="ed.clearAll()"><span translate>Прибрати мережі</span></button>
+			}
+			@if (ed.canUseReady() && mode() !== 0) {
+				<button type="button" pButton outlined (click)="ed.useReady()"><span translate>Готова схема 3А</span></button>
+			}
+		</div>
+
+		@if (mode() === 0) {
+			<p class="infra__note" translate>Показано готову схему квартири 3А. Перша ваша зміна зробить її вашою.</p>
+		} @else if (mode() === 2) {
+			<p class="infra__note" translate>Мереж ще немає: прокладіть їх автоматично або додайте частини вручну.</p>
+		}
+	}
+
+	@if (ed.message()) {
+		<p class="infra__message" [class.infra__message--error]="ed.error()">{{ ed.message() }}</p>
+	}
+
+	<h3 translate>Секція</h3>
+	<div class="infra__nets">
+		@for (name of names; track $index) {
+			<div class="infra__net" [class.infra__net--on]="net() === $index" [style.--net]="colors[$index]">
+				<button type="button" pButton text class="infra__net-name" (click)="ed.setNet($index)">
+					<span class="infra__dot"></span>
+					<span class="infra__net-label">{{ name }}</span>
+					<span class="infra__count">{{ counts()[$index] }}</span>
+				</button>
+				<button
+					type="button"
+					pButton
+					text
+					size="small"
+					[icon]="ed.visible()[$index] ? 'pi pi-eye' : 'pi pi-eye-slash'"
+					[title]="ed.visible()[$index] ? 'Сховати мережу' : 'Показати мережу'"
+					(click)="ed.toggleVisible($index)"
+				></button>
+			</div>
+		}
+	</div>
+
+	<h3 translate>Додати</h3>
+	<p class="infra__hint">
+		@if (ed.adding(); as kind) {
+			<span translate>Клацни на плані або в 3D, щоб поставити:</span> {{ label(kind) }}. <span translate>Esc: скасувати.</span>
+		} @else {
+			<span translate>Обери, що додати, і клацни на плані або в 3D.</span>
+		}
+	</p>
+	<div class="infra__kinds">
+		@for (k of kinds(); track k.kind) {
+			<button type="button" pButton size="small" [outlined]="ed.adding() !== k.kind" (click)="ed.beginAdd(k.kind)">{{ k.label }}</button>
+		}
+	</div>
+
+	@if (sel && !ed.adding()) {
+		<div class="infra__selected">
+			<h3>{{ label(sel.kind) }} · {{ ed.selectedRoom() }}</h3>
+			<div class="infra__row">
+				<button type="button" pButton outlined size="small" (click)="ed.adjustHeight(-0.1)"><span translate>Нижче</span></button>
+				<input type="number" class="infra__number" step="0.05" min="0" max="3" [value]="sel.h" (change)="typedHeight($event)" />
+				<span>м</span>
+				<button type="button" pButton outlined size="small" (click)="ed.adjustHeight(0.1)"><span translate>Вище</span></button>
+			</div>
+			@if (sel.kind === 'socket') {
+				<div class="infra__row">
+					<span class="infra__hint" translate>Вигляд:</span>
+					<p-selectbutton
+						[options]="gangs"
+						optionLabel="label"
+						optionValue="value"
+						[allowEmpty]="false"
+						[ngModel]="sel.gang || 1"
+						(ngModelChange)="ed.setGang($event)"
+					/>
+					<span class="infra__hint">{{ gangs[(sel.gang || 1) - 1].title }}</span>
+				</div>
+			}
+			@if (sel.kind === 'radiator') {
+				<div class="infra__row">
+					<span class="infra__hint" translate>Ширина:</span>
+					<input type="number" class="infra__number" step="0.1" min="0.4" max="2.4" [value]="sel.w || 1" (change)="typedWidth($event)" />
+					<span>м</span>
+				</div>
+			}
+			<div class="infra__row">
+				<button type="button" pButton outlined severity="danger" size="small" icon="pi pi-trash" (click)="ed.deleteSelected()"><span translate>Видалити</span></button>
+			</div>
+		</div>
+	}
+
+	@if (warnings().length) {
+		<h3 translate>Попередження</h3>
+		<div class="infra__warns">
+			@for (w of warnings(); track $index) {
+				<div class="infra__warn" [style.--net]="colors[w.net < 0 ? net() : w.net]">
+					<strong>{{ warnTitles[w.net < 0 ? net() : w.net] }}</strong>
+					<span>{{ w.text }}</span>
+					@if (w.item >= 0) {
+						<button type="button" pButton text size="small" (click)="ed.select(w.item)"><span translate>Показати</span></button>
+					}
+				</div>
+			}
+		</div>
+	}
+
+	<h3><span translate>Частини секції</span> ({{ list().length }})</h3>
+	<ul class="infra__list">
+		@for (row of list(); track row.item.id) {
+			<li [class.infra__list-item--on]="sel?.id === row.item.id">
+				<button type="button" pButton text size="small" (click)="ed.select(row.item.id)">
+					{{ row.label }} · {{ row.room }} · {{ metres(row.item.h) }}
+				</button>
+			</li>
+		} @empty {
+			<li class="infra__hint" translate>У цій секції ще немає частин.</li>
+		}
+	</ul>
+</div>

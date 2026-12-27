@@ -1,0 +1,46 @@
+:host {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	overflow: hidden;
+}
+
+.levels {
+	width: 100%;
+	height: 100%;
+	display: block;
+	font-family: inherit;
+}
+
+line {
+	stroke: rgba(255, 255, 255, 0.45);
+	stroke-width: 2;
+	stroke-linecap: round;
+
+	&.same {
+		stroke: rgba(64, 230, 115, 0.9);
+		stroke-width: 3;
+	}
+
+	&.main {
+		stroke: rgba(190, 153, 255, 1);
+		stroke-width: 3;
+
+		&.same {
+			stroke: rgba(64, 230, 115, 1);
+		}
+	}
+}
+
+text {
+	fill: #c7adff;
+	font-size: 14px;
+	font-weight: 700;
+	paint-order: stroke;
+	stroke: rgba(13, 18, 33, 0.85);
+	stroke-width: 3px;
+
+	&.same {
+		fill: #40e673;
+	}
+}
