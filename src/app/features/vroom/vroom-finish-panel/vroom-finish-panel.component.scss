@@ -61,11 +61,13 @@
 			object-fit: cover;
 		}
 
-		&--now {
+		&--now,
+		&--now:not(:disabled):hover {
 			border-color: var(--p-primary-300, #b79bf7);
 		}
 
-		&--on {
+		&--on,
+		&--on:not(:disabled):hover {
 			border-color: var(--p-primary-color, #9466f5);
 		}
 	}

@@ -40,7 +40,7 @@
 
 	<div class="fin__cards">
 		@for (item of items(); track item.id) {
-			<button type="button" class="fin__card" [class.fin__card--on]="item.id === ed.pick()" [class.fin__card--now]="item.id === ed.currentId()" (click)="ed.choose(item.id)">
+			<button type="button" pButton text severity="secondary" class="fin__card" [class.fin__card--on]="item.id === ed.pick()" [class.fin__card--now]="item.id === ed.currentId()" (click)="ed.choose(item.id)">
 				<img [src]="preview(item)" [alt]="item.title" width="96" height="96" />
 				<span>{{ item.title }}</span>
 			</button>

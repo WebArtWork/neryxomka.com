@@ -145,7 +145,7 @@
 								<ul class="ptour__scenes">
 									@for (scene of scenes(); track scene.id; let first = $first; let last = $last) {
 										<li [class.ptour__scene--on]="scene.id === activeId()">
-											<button type="button" class="ptour__scene-thumb" (click)="open(scene.id)">
+											<button type="button" pButton text severity="secondary" class="ptour__scene-thumb" (click)="open(scene.id)">
 												<img [src]="scene.thumb || scene.src" [alt]="scene.title" loading="lazy" />
 											</button>
 											<div class="ptour__scene-main">
